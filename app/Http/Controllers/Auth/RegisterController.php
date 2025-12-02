@@ -68,7 +68,7 @@ class RegisterController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'role' => 'user',
+            'role' => 'admin',
             'is_active' => true,
             'email_verified_at' => now(), // Email vérifié automatiquement
 
