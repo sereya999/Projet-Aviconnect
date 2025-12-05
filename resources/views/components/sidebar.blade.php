@@ -1,3 +1,4 @@
+@if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
 <!--begin::Sidebar-->
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
   <!--begin::Sidebar Brand-->
@@ -29,39 +30,7 @@
         role="menu"
         data-accordion="false"
       >
-        <!-- SECTION UTILISATEURS NORMaux -->
-        @if(auth()->user()->isUser())
-        <li class="nav-item">
-          <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('products.index') ? 'active' : '' }}">
-            <i class="nav-icon bi bi-house"></i>
-            <p>Accueil</p>
-          </a>
-        </li>
-
-        <!-- <li class="nav-item">
-          <a href="{{ route('user.index') }}" class="nav-link {{ request()->routeIs('products.index') ? 'active' : '' }}">
-            <i class="nav-icon bi bi-box-seam"></i>
-            <p>Produits</p>
-          </a>
-        </li> -->
-
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-chat-text"></i>
-            <p>Mes Avis</p>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-heart"></i>
-            <p>Favoris</p>
-          </a>
-        </li>
-        @endif
-
         <!-- SECTION ADMINISTRATEURS -->
-        @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
         <li class="nav-item">
           <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i class="nav-icon bi bi-speedometer2"></i>
@@ -69,21 +38,33 @@
           </a>
         </li>
 
+        <li class="nav-item">
+          <a href="{{ route('admin.categories.accueil') }}" class="nav-link {{ request()->routeIs('admin.categories*') ? 'active' : '' }}">
+            <i class="nav-icon bi bi-tags"></i>
+            <p>Catégories</p>
+          </a>
+        </li>
 
         <li class="nav-item">
-          <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('admin.products*') ? 'active' : '' }}">
+          <a href="{{ route('admin.tags.accueil') }}" class="nav-link {{ request()->routeIs('admin.tags*') ? 'active' : '' }}">
+            <i class="nav-icon bi bi-tag"></i>
+            <p>Tags</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('products*') ? 'active' : '' }}">
             <i class="nav-icon bi bi-box-seam"></i>
             <p>Gestion Produits</p>
           </a>
         </li>
 
         <li class="nav-item">
-          <a href="#" class="nav-link {{ request()->routeIs('admin.moderation') ? 'active' : '' }}">
+          <a href="#" class="nav-link {{ request()->routeIs('admin.moderation*') ? 'active' : '' }}">
             <i class="nav-icon bi bi-shield-check"></i>
             <p>Modération Avis</p>
           </a>
         </li>
-        @endif
 
         <!-- SECTION SUPER ADMIN -->
         @if(auth()->user()->isSuperAdmin())
@@ -103,22 +84,6 @@
           </a>
         </li>
         @endif
-
-        <!-- SECTION COMMUNE À TOUS -->
-        <li class="nav-header">COMPTE</li>
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-person"></i>
-            <p>Mon Profil</p>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-question-circle"></i>
-            <p>Aide & Support</p>
-          </a>
-        </li>
       </ul>
       <!--end::Sidebar Menu-->
     </nav>
@@ -126,3 +91,4 @@
   <!--end::Sidebar Wrapper-->
 </aside>
 <!--end::Sidebar-->
+@endif

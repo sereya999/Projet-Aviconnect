@@ -78,7 +78,7 @@
                                 <td>
                                     <div class="text-truncate" style="max-width: 200px;" 
                                          title="{{ $product->description }}">
-                                        {{ Str::limit($product->description, 60) }}
+                                        {!! Str::limit(strip_tags($product->description, '<b><i><u><em><strong><h1><h2>'), 100) !!}
                                     </div>
                                 </td>
                                 <td>

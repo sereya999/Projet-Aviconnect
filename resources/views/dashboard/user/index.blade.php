@@ -10,13 +10,25 @@
         <div class="col-md-12">
             <div class="card">
                 <div class="card-body">
-                    <form action="{{ route('user.index') }}" method="GET" class="row g-3">
-                        <div class="col-md-4">
+                    <form action="{{ route('user.index') }}" method="GET" class="row g-3" id="filter-form">
+                        <div class="col-md-3">
                             <label for="search" class="form-label">Rechercher</label>
                             <input type="text" class="form-control" id="search" name="search" 
                                    value="{{ request('search') }}" placeholder="Rechercher un produit...">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
+                            <label for="category" class="form-label">Catégorie</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">Toutes</option>
+                                @foreach($categories as $category)
+                                <option value="{{ $category->id_categorie }}" 
+                                    {{ request('category') == $category->id_categorie ? 'selected' : '' }}>
+                                    {{ $category->nom_categorie }}
+                                </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2">
                             <label for="useful" class="form-label">Utilité</label>
                             <select class="form-select" id="useful" name="useful">
                                 <option value="">Tous</option>
@@ -24,16 +36,17 @@
                                 <option value="0" {{ request('useful') == '0' ? 'selected' : '' }}>Non utiles</option>
                             </select>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label for="sort" class="form-label">Trier par</label>
                             <select class="form-select" id="sort" name="sort">
                                 <option value="recent" {{ request('sort') == 'recent' ? 'selected' : '' }}>Plus récents</option>
                                 <option value="oldest" {{ request('sort') == 'oldest' ? 'selected' : '' }}>Plus anciens</option>
                                 <option value="likes" {{ request('sort') == 'likes' ? 'selected' : '' }}>Plus likés</option>
+                                <option value="comments" {{ request('sort') == 'comments' ? 'selected' : '' }}>Plus commentés</option>
                             </select>
                         </div>
-                        <div class="col-md-2 d-flex align-items-end">
-                            <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100 btn-sm">Filtrer</button>
                         </div>
                     </form>
                 </div>
@@ -41,131 +54,92 @@
         </div>
     </div>
 
-    <!-- Liste des produits -->
+    <!-- Liste des produits (3 par ligne) -->
     <div class="row">
         @forelse($products as $product)
-        <div class="col-md-6 col-lg-4 mb-4">
+        <div class="col-md-4 mb-4">
             <div class="card product-card h-100">
-                <!-- Carousel pour les médias -->
+                <!-- Afficher uniquement la première image -->
                 @if($product->media->count() > 0)
-                <div id="carousel{{ $product->id }}" class="carousel slide" data-bs-ride="carousel">
-                    <div class="carousel-inner">
-                        @foreach($product->media as $index => $media)
-                        <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                            @if(in_array($media->file_type, ['image/jpeg', 'image/png', 'image/gif']))
-                            <img src="{{ asset($media->file_path) }}" 
-                                 class="card-img-top" 
-                                 alt="{{ $product->title }}"
-                                 style="height: 250px; object-fit: cover;">
-                            @elseif($media->file_type == 'video/mp4')
-                            <video class="card-img-top" controls style="height: 250px; object-fit: cover;">
-                                <source src="{{ asset($media->file_path) }}" type="video/mp4">
+                    @php $firstMedia = $product->media->first(); @endphp
+                    <a href="{{ route('user.show', $product) }}" class="text-decoration-none">
+                        @if(in_array($firstMedia->file_type, ['image/jpeg', 'image/png', 'image/gif']))
+                        <img src="{{ asset($firstMedia->file_path) }}" 
+                             class="card-img-top" 
+                             alt="{{ $product->title }}"
+                             style="height: 300px; object-fit: cover; width: 100%; cursor: pointer;">
+                        @elseif($firstMedia->file_type == 'video/mp4')
+                        <div class="video-thumbnail" style="position: relative; height: 200px;">
+                            <video style="width: 100%; height: 200px; object-fit: cover;">
+                                <!-- <source src="{{ asset($firstMedia->file_path) }}" type="video/mp4"> -->
                             </video>
-                            @elseif($media->file_type == 'audio/mpeg')
-                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
-                                 style="height: 250px;">
-                                <audio controls>
-                                    <source src="{{ asset($media->file_path) }}" type="audio/mpeg">
-                                </audio>
+                            <div class="video-overlay">
+                                <i class="bi bi-play-circle-fill fs-1 text-white"></i>
                             </div>
-                            @endif
                         </div>
-                        @endforeach
+                        @elseif($firstMedia->file_type == 'audio/mpeg')
+                        <div class="audio-thumbnail d-flex align-items-center justify-content-center bg-light" 
+                             style="height: 200px;">
+                            <i class="bi bi-music-note-beamed fs-1 text-secondary"></i>
+                        </div>
+                        @endif
+                    </a>
+                @else
+                <!-- Aucun média -->
+                <a href="{{ route('user.show', $product) }}" class="text-decoration-none">
+                    <div class="no-media d-flex align-items-center justify-content-center bg-light" 
+                         style="height: 200px;">
+                        <i class="bi bi-image fs-1 text-secondary"></i>
                     </div>
-                    @if($product->media->count() > 1)
-                    <button class="carousel-control-prev" type="button" data-bs-target="#carousel{{ $product->id }}" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon"></span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#carousel{{ $product->id }}" data-bs-slide="next">
-                        <span class="carousel-control-next-icon"></span>
-                    </button>
-                    @endif
-                </div>
+                </a>
                 @endif
 
-                <div class="card-body">
-                    <h5 class="card-title">{{ $product->title }}</h5>
+                <div class="card-body d-flex flex-column">
+                    <!-- <h5 class="card-title">{{ $product->title }}</h5> -->
+<!--                     
+                    <p class="card-text flex-grow-1">
+                        {!! Str::limit(strip_tags($product->description), 100) !!}
+                    </p> -->
                     
-                    <p class="card-text">{{ Str::limit($product->description, 150) }}</p>
-                    
-                    <div class="mb-2">
+                    <!-- Informations produit -->
+                    <!-- <div class="mb-2">
                         @if($product->is_useful)
-                        <span class="badge bg-success">Produit utile</span>
+                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Utile</span>
                         @else
-                        <span class="badge bg-secondary">Produit non utile</span>
+                        <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Non utile</span>
+                        @endif
+                        
+                        @if($product->category)
+                        <span class="badge bg-info ms-1">{{ $product->category->nom_categorie }}</span>
                         @endif
                     </div>
-                    
-                    <p class="text-muted small mb-3">
-                        <i class="bi bi-calendar"></i> Ajouté le {{ $product->date_ajout->format('d/m/Y') }}
-                    </p>
-                    
-                    <!-- Actions utilisateur -->
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                     -->
+                    <!-- Actions alignées sur la même ligne -->
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
                         <!-- Like/Dislike -->
-                        <div class="btn-group" role="group">
-                            <form action="#" method="POST" class="d-inline">
+                        <div class="d-flex align-items-center">
+                            <form action="{{ route('user.likes.toggle', $product) }}" method="POST" class="like-form me-2">
                                 @csrf
-                                <button type="submit" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-hand-thumbs-up{{ $product->userLikes->where('type', 'like')->count() > 0 ? '-fill' : '' }}"></i>
-                                    <span class="ms-1">{{ $product->likes->where('type', 'like')->count() }}</span>
+                                <button type="submit" class="btn btn-sm btn-outline-primary p-1">
+                                    <i class="bi bi-hand-thumbs-up{{ auth()->check() && $product->userLike && $product->userLike->type == 'like' ? '-fill' : '' }}"></i>
+                                    <span class="like-count ms-1">{{ $product->likesCount() }}</span>
                                 </button>
                             </form>
-                            <form action="#" method="POST" class="d-inline">
+                            
+                            <form action="{{ route('user.dislikes.toggle', $product) }}" method="POST" class="dislike-form me-3">
                                 @csrf
-                                <input type="hidden" name="type" value="dislike">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-hand-thumbs-down{{ $product->userLikes->where('type', 'dislike')->count() > 0 ? '-fill' : '' }}"></i>
-                                    <span class="ms-1">{{ $product->likes->where('type', 'dislike')->count() }}</span>
+                                <button type="submit" class="btn btn-sm btn-outline-danger p-1">
+                                    <i class="bi bi-hand-thumbs-down{{ auth()->check() && $product->userLike && $product->userLike->type == 'dislike' ? '-fill' : '' }}"></i>
+                                    <span class="dislike-count ms-1">{{ $product->dislikesCount() }}</span>
                                 </button>
                             </form>
                         </div>
-
-                        <!-- Favori -->
-                        <form action="#" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-sm {{ $product->userFavorite ? 'btn-warning' : 'btn-outline-warning' }}">
-                                <i class="bi bi-star{{ $product->userFavorite ? '-fill' : '' }}"></i>
-                                Favori
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Section commentaires -->
-                    <div class="mt-3">
-                        <h6 class="mb-2">
-                            <i class="bi bi-chat"></i> Commentaires ({{ $product->reviews->count() }})
-                        </h6>
                         
-                        @if($product->reviews->count() > 0)
-                        <div class="comments-section" style="max-height: 200px; overflow-y: auto;">
-                            @foreach($product->reviews->take(5) as $review)
-                            <div class="border-bottom pb-2 mb-2">
-                                <div class="d-flex justify-content-between">
-                                    <strong>{{ $review->user->name }}</strong>
-                                    <small class="text-muted">{{ $review->created_at->diffForHumans() }}</small>
-                                </div>
-                                <p class="mb-1 small">{{ $review->comment }}</p>
-                            </div>
-                            @endforeach
-                        </div>
-                        @else
-                        <p class="text-muted small">Aucun commentaire pour le moment.</p>
-                        @endif
-                        
-                        <!-- Formulaire d'ajout de commentaire -->
-                        <form action="#" method="POST" class="mt-2">
-                            @csrf
-                            <div class="input-group">
-                                <input type="text" name="comment" 
-                                       class="form-control form-control-sm" 
-                                       placeholder="Ajouter un commentaire..." 
-                                       required>
-                                <button type="submit" class="btn btn-primary btn-sm">
-                                    <i class="bi bi-send"></i>
-                                </button>
-                            </div>
-                        </form>
+                        <!-- Commentaire -->
+                        <a href="{{ route('user.show', $product) }}#comment-section" class="btn btn-sm btn-outline-secondary p-1 text-decoration-none">
+                            <i class="bi bi-chat"></i>
+                            <span class="comment-count ms-1">{{ $product->reviews->count() }}</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -173,7 +147,7 @@
         @empty
         <div class="col-12">
             <div class="alert alert-info text-center">
-                <i class="bi bi-info-circle"></i> Aucun produit disponible pour le moment.
+                <i class="bi bi-info-circle"></i> Aucun produit trouvé.
             </div>
         </div>
         @endforelse
@@ -182,83 +156,142 @@
     <!-- Pagination -->
     @if($products->hasPages())
     <div class="d-flex justify-content-center mt-4">
-        {{ $products->links() }}
+        {{ $products->withQueryString()->links() }}
     </div>
     @endif
 </div>
 
+
 <script>
-    // Script pour gérer les like/dislike avec feedback immédiat
-    document.querySelectorAll('form[action*="like"]').forEach(form => {
-        form.addEventListener('submit', function(e) {
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion AJAX pour les likes/dislikes
+    document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
+        form.addEventListener('submit', async function(e) {
             e.preventDefault();
             
+            if (!{{ auth()->check() ? 'true' : 'false' }}) {
+                window.location.href = '{{ route("login") }}';
+                return;
+            }
+            
+            const button = this.querySelector('button');
             const formData = new FormData(this);
-            const button = this.querySelector('button[type="submit"]');
-            const icon = button.querySelector('i');
-            const countSpan = button.querySelector('span');
             
-            // Animation
+            // Désactiver le bouton pendant la requête
             button.disabled = true;
-            icon.classList.add('animate__animated', 'animate__bounceIn');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
             
-            fetch(this.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'Erreur serveur');
                 }
-            })
-            .then(response => response.json())
-            .then(data => {
+                
                 if (data.success) {
-                    // Mise à jour du compteur
-                    if (countSpan) {
-                        countSpan.textContent = data.count;
+                    // Mettre à jour les compteurs
+                    const productCard = this.closest('.product-card') || this.closest('.card');
+                    if (productCard) {
+                        const likeCountSpan = productCard.querySelector('.like-count');
+                        const dislikeCountSpan = productCard.querySelector('.dislike-count');
+                        
+                        if (likeCountSpan) likeCountSpan.textContent = data.likes_count;
+                        if (dislikeCountSpan) dislikeCountSpan.textContent = data.dislikes_count;
+                        
+                        // Mettre à jour les icônes
+                        const likeIcon = productCard.querySelector('.like-form button i');
+                        const dislikeIcon = productCard.querySelector('.dislike-form button i');
+                        
+                        if (likeIcon) {
+                            likeIcon.className = data.liked ? 
+                                'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
+                        }
+                        
+                        if (dislikeIcon) {
+                            dislikeIcon.className = data.disliked ? 
+                                'bi bi-hand-thumbs-down-fill' : 'bi bi-hand-thumbs-down';
+                        }
                     }
                     
-                    // Mise à jour de l'icône
-                    const type = formData.get('type') || 'like';
-                    if (type === 'like') {
-                        icon.className = data.liked ? 'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
-                    } else {
-                        icon.className = data.liked ? 'bi bi-hand-thumbs-down-fill' : 'bi bi-hand-thumbs-down';
-                    }
+                    // // Afficher un message
+                    // showToast(data.message, 'success');
                 }
-            })
-            .catch(error => console.error('Error:', error))
-            .finally(() => {
+            } catch (error) {
+                console.error('Error:', error);
+                showToast(error.message || 'Erreur de connexion', 'error');
+            } finally {
                 button.disabled = false;
-                setTimeout(() => {
-                    icon.classList.remove('animate__animated', 'animate__bounceIn');
-                }, 500);
-            });
+                button.innerHTML = originalText;
+            }
         });
     });
+    
+    // function showToast(message, type = 'info') {
+    //     // Simple alert pour le moment
+    //     alert(message);
+    // }
+});
 </script>
 
 <style>
     .product-card {
-        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #e0e0e0;
     }
     
     .product-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
     }
     
-    .comments-section::-webkit-scrollbar {
-        width: 5px;
+    .video-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.8;
     }
     
-    .comments-section::-webkit-scrollbar-track {
-        background: #f1f1f1;
+    .product-card img {
+        cursor: pointer;
+        transition: opacity 0.3s ease;
     }
     
-    .comments-section::-webkit-scrollbar-thumb {
-        background: #888;
-        border-radius: 10px;
+    .product-card img:hover {
+        opacity: 0.9;
+    }
+    
+    .no-media {
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    
+    .no-media:hover {
+        background-color: #f8f9fa !important;
+    }
+    
+    .d-flex.align-items-center > * {
+        margin-right: 0.5rem;
+    }
+    
+    .d-flex.align-items-center > *:last-child {
+        margin-right: 0;
     }
 </style>
 @endsection

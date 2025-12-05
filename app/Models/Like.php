@@ -13,6 +13,12 @@ class Like extends Model
             'type', // 'like' ou 'dislike'
         
     ];
+     // S'assurer que le type est toujours en minuscule
+    public function setTypeAttribute($value)
+    {
+        $this->attributes['type'] = strtolower($value);
+    }
+
 
     public function product(){
         return $this->belongsTo(Product::class);

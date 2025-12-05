@@ -4,24 +4,32 @@
   <div class="container-fluid">
     <!-- Start navbar links -->
     <ul class="navbar-nav">
+      @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
+      <!-- Bouton sidebar uniquement pour les admins -->
       <li class="nav-item">
         <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
           <i class="bi bi-list"></i>
         </a>
       </li>
       <li class="nav-item d-none d-md-block">
-        <a href="{{ route('dashboard') }}" class="nav-link">Accueil</a>
+        <a href="{{ route('dashboard') }}" class="nav-link">Tableau de bord</a>
       </li>
+      @else
+      <!-- Pour les utilisateurs normaux -->
+      <li class="nav-item d-none d-md-block">
+        <a href="{{ route('user.index') }}" class="nav-link">Accueil</a>
+      </li>
+      @endif
     </ul>
     <!-- End navbar links -->
 
     <ul class="navbar-nav ms-auto">
       <!-- Navbar Search -->
-      <li class="nav-item">
+      <!-- <li class="nav-item">
         <a class="nav-link" data-widget="navbar-search" href="#" role="button">
           <i class="bi bi-search"></i>
         </a>
-      </li>
+      </li> -->
 
       <!-- Messages Dropdown Menu -->
       <li class="nav-item dropdown">

@@ -8,10 +8,15 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\TagController;
+use App\Http\Controllers\UserProductController;
+use App\Http\Controllers\ProductLikeController;
 
 // Redirection racine vers login
 Route::get('/', function () {
-    return redirect()->route('login');
+    return view('auth.login');                           
 });
 
 // Authentification
@@ -33,6 +38,25 @@ Route::middleware(['auth', 'active.user'])->group(function () {
 
       // Routes admin pour les produits
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+        // Routes pour la gestion des catégories
+    Route::resource('categories', CategoryController::class)->names([
+        'index' => 'admin.categories.accueil',
+        'create' => 'admin.categories.create',
+        'store' => 'admin.categories.store',
+        'edit' => 'admin.categories.edit',
+        'update' => 'admin.categories.update',
+        'destroy' => 'admin.categories.destroy',
+    ]);
+        // Routes pour la gestion des tags
+    Route::resource('tags', TagController::class)->names([
+        'index' => 'admin.tags.accueil',
+        'create' => 'admin.tags.create',
+        'store' => 'admin.tags.store',
+        'edit' => 'admin.tags.edit',
+        'update' => 'admin.tags.update',
+        'destroy' => 'admin.tags.destroy',
+    ]);
+        // Routes pour la gestion des produits
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])->name('admin.products.create');
     Route::post('/products', [ProductController::class, 'store'])->name('admin.products.store');
@@ -49,14 +73,41 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
 });
 
-
+// Routes utilisateur
+// Route::middleware(['auth', 'check.user.active'])->group(function () {
+//     Route::get('/products', [UserProductController::class, 'index'])->name('user.index');
+//     Route::post('/products/{product}/show', [UserProductController::class, 'like'])->name('user.show');
+//     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('user.reviews.store');
+// })
+// ;
 
 // Routes utilisateur
 Route::middleware(['auth', 'check.user.active'])->group(function () {
-    Route::get('/products', [UserController::class, 'index'])->name('user.index');
-    Route::post('/products/{product}/like', [UserController::class, 'like'])->name('user.products.like');
-    Route::post('/products/{product}/favorite', [UserController::class, 'favorite'])->name('products.favorite');
+    // Liste des produits
+    Route::get('/products', [UserProductController::class, 'index'])->name('user.index');
+    
+    // Détail d'un produit (GET pour afficher)
+    Route::get('/products/{product}', [UserProductController::class, 'show'])->name('user.show');
+    
+    // Like un produit
+    Route::post('/products/{product}/like', [ProductLikeController::class, 'toggleLike'])->name('user.likes.toggle');
+    
+    // Dislike un produit
+    Route::post('/products/{product}/dislike', [ProductLikeController::class, 'toggleDislike'])->name('user.dislikes.toggle');
+    
+    // Ajouter un commentaire
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('user.reviews.store');
+    
+    // Répondre à un commentaire (si nécessaire)
+    Route::post('/reviews/{review}/reply', [ReviewController::class, 'storeReply'])->name('user.reviews.reply');
+     // Like sur un commentaire
+    Route::post('/reviews/{review}/like', [ReviewController::class, 'toggleLike'])->name('user.reviews.like');
+    
+    // Modifier un commentaire
+    Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('user.reviews.update');
+    
+    // Supprimer un commentaire
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('user.reviews.destroy');
 });
 
 
