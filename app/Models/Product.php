@@ -46,10 +46,12 @@ class Product extends Model
         return $this->hasMany(Like::class);
     }
     public function userLike(){
-         if (!auth()->check()) {
-        return null;
-    }
-        return $this->hasOne(Like::class)->where('user_id', auth()->id());
+    //      if (!auth()->check()) {
+    //     return null;
+    // }
+    //     return $this->hasOne(Like::class)->where('user_id', auth()->id());
+            return $this->hasOne(Like::class)->where('user_id', auth()->id());
+
     }
 
     public function reviews(){
@@ -65,4 +67,6 @@ class Product extends Model
     public function dislikesCount(){
         return $this->likes()->where('type', 'dislike')->count();
     }
+
+    
 }

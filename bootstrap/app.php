@@ -18,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'active.user' => CheckUserActive::class,
             'check.user.active' => \App\Http\Middleware\CheckUserActive::class,
             'admin' => \App\Http\Middleware\Admin::class,
-
+            'force.json' => \App\Http\Middleware\ForceJsonResponse::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

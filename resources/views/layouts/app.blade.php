@@ -9,6 +9,12 @@
     <!-- AdminLTE CSS -->
     <link rel="stylesheet" href="{{ asset('css/adminlte.min.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet"> -->
+
+    <!-- Chart.js CSS (optionnel, pour certains plugins) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.min.css">
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
     <!--begin::App Wrapper-->
@@ -27,9 +33,9 @@
                 <div class="container-fluid">
                     <!--begin::Row-->
                     <div class="row">
-                        <div class="col-sm-6">
-                            <h3 class="mb-0">@yield('page-title', 'Tableau de Bord')</h3>
-                        </div>
+                        <!-- <div class="col-sm-6">
+                             <h3 class="mb-0">@yield('page-title', 'Tableau de Bord')</h3> 
+                        </div> -->
                         <!-- <div class="col-sm-6">
                             <ol class="breadcrumb float-sm-end">
                                 @yield('breadcrumb', '
@@ -77,6 +83,12 @@
     <script src="{{ asset('plugins/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/adminlte.min.js') }}"></script>
+    
+<!-- Avant la fermeture du body -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <!-- Scripts spécifiques aux pages -->
     @yield('scripts')

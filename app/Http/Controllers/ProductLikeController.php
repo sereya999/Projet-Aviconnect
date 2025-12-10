@@ -23,7 +23,8 @@ class ProductLikeController extends Controller
             $existing = Like::where('user_id', $user->id)
                           ->where('product_id', $product->id)
                           ->first();
-            
+
+
             if ($existing) {
                 if ($existing->type == 'like') {
                     // Remove like

@@ -163,85 +163,57 @@
 
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Gestion AJAX pour les likes/dislikes
-    document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
-        form.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            if (!{{ auth()->check() ? 'true' : 'false' }}) {
-                window.location.href = '{{ route("login") }}';
-                return;
+
+document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        if (!{{ auth()->check() ? 'true' : 'false' }}) {
+            window.location.href = '{{ route("login") }}';
+            return;
+        }
+
+        const button = this.querySelector('button');
+        const icon = button.querySelector('i');
+        const formData = new FormData(this);
+
+        button.disabled = true;
+
+        try {
+            const response = await fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                const productCard = this.closest('.product-card');
+
+                productCard.querySelector('.like-count').textContent = data.likes_count;
+                productCard.querySelector('.dislike-count').textContent = data.dislikes_count;
+
+                // mettre à jour les icônes
+                const likeIcon = productCard.querySelector('.like-form button i');
+                const dislikeIcon = productCard.querySelector('.dislike-form button i');
+
+                likeIcon.className = data.liked ? 
+                    'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
+
+                dislikeIcon.className = data.disliked ?
+                    'bi bi-hand-thumbs-down-fill' : 'bi bi-hand-thumbs-down';
             }
-            
-            const button = this.querySelector('button');
-            const formData = new FormData(this);
-            
-            // Désactiver le bouton pendant la requête
-            button.disabled = true;
-            const originalText = button.innerHTML;
-            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
-            
-            try {
-                const response = await fetch(this.action, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                    },
-                    body: new URLSearchParams(formData)
-                });
-                
-                const data = await response.json();
-                
-                if (!response.ok) {
-                    throw new Error(data.message || 'Erreur serveur');
-                }
-                
-                if (data.success) {
-                    // Mettre à jour les compteurs
-                    const productCard = this.closest('.product-card') || this.closest('.card');
-                    if (productCard) {
-                        const likeCountSpan = productCard.querySelector('.like-count');
-                        const dislikeCountSpan = productCard.querySelector('.dislike-count');
-                        
-                        if (likeCountSpan) likeCountSpan.textContent = data.likes_count;
-                        if (dislikeCountSpan) dislikeCountSpan.textContent = data.dislikes_count;
-                        
-                        // Mettre à jour les icônes
-                        const likeIcon = productCard.querySelector('.like-form button i');
-                        const dislikeIcon = productCard.querySelector('.dislike-form button i');
-                        
-                        if (likeIcon) {
-                            likeIcon.className = data.liked ? 
-                                'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
-                        }
-                        
-                        if (dislikeIcon) {
-                            dislikeIcon.className = data.disliked ? 
-                                'bi bi-hand-thumbs-down-fill' : 'bi bi-hand-thumbs-down';
-                        }
-                    }
-                    
-                    // // Afficher un message
-                    // showToast(data.message, 'success');
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                showToast(error.message || 'Erreur de connexion', 'error');
-            } finally {
-                button.disabled = false;
-                button.innerHTML = originalText;
-            }
-        });
+        } finally {
+            button.disabled = false;
+        }
     });
-    
-    // function showToast(message, type = 'info') {
-    //     // Simple alert pour le moment
-    //     alert(message);
-    // }
 });
+
+    
 </script>
 
 <style>

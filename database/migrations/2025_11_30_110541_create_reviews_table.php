@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('product_id')->constrained()->onDelete('cascade');
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->text('comment');
+             $table->boolean('is_hidden')->default(false);
+             $table->boolean('is_admin_reply')->default(false);
             $table->timestamps();
         });
     }

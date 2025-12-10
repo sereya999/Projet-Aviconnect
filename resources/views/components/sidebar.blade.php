@@ -1,3 +1,7 @@
+@auth
+    @php
+        $user = auth()->user();
+    @endphp
 @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
 <!--begin::Sidebar-->
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
@@ -60,7 +64,7 @@
         </li>
 
         <li class="nav-item">
-          <a href="#" class="nav-link {{ request()->routeIs('admin.moderation*') ? 'active' : '' }}">
+          <a href="{{ route('admin.reviews.moderation') }}" class="nav-link {{ request()->routeIs('admin.moderation*') ? 'active' : '' }}">
             <i class="nav-icon bi bi-shield-check"></i>
             <p>Modération Avis</p>
           </a>
@@ -92,3 +96,4 @@
 </aside>
 <!--end::Sidebar-->
 @endif
+@endauth

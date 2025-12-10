@@ -189,8 +189,19 @@ class ProductController extends Controller
         'media',
         'category',
         'tags',
-        'reviews.user', // Ceci charge les reviews avec les utilisateurs
-        'reviews.replies.user' // Ceci charge les réponses avec leurs utilisateurs
+        // 'reviews.user', // Ceci charge les reviews avec les utilisateurs
+        // 'reviews.replies.user' // Ceci charge les réponses avec leurs utilisateurs
+         'reviews' => function ($query) {
+                $query->whereNull('parent_id') // Seulement les commentaires principaux
+                      ->with(['user', 'replies.user', 'reviewLikes'])
+                      ->orderBy('created_at', 'desc');
+            },
+            'reviews.user',
+            'reviews.replies' => function ($query) {
+                $query->with(['user', 'reviewLikes'])
+                      ->orderBy('created_at', 'asc');
+            },
+            'reviews.reviewLikes'
     ]);
     
     return view('products.show', compact('product'));

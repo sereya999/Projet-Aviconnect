@@ -26,18 +26,17 @@
                                 <div class="card-img-top bg-dark d-flex align-items-center justify-content-center" 
                                      style="height: 200px;">
                                     <video controls style="max-width: 100%; max-height: 200px;">
-                                        <!-- <source src="{{ asset($media->file_path) }}" type="video/mp4"> -->
+                                        <source src="{{ asset($media->file_path) }}" type="video/mp4">
                                     </video>
                                 </div>
                                 @elseif($media->file_type == 'audio/mpeg')
                                 <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
                                      style="height: 200px;">
                                     <audio controls style="width: 90%;">
-                                        <!-- <source src="{{ asset($media->file_path) }}" type="audio/mpeg"> -->
+                                        <source src="{{ asset($media->file_path) }}" type="audio/mpeg">
                                     </audio>
                                 </div>
                                 @endif
-                                
                             </div>
                         </div>
                         @endforeach
@@ -50,31 +49,13 @@
                     
                     <!-- Informations produit -->
                     <div class="product-info mb-4">
-                        <!-- <div class="description-content p-3 bg-light rounded ">
-                            <h2 class="card-title mb-4">{{ $product->title }}</h2>
-                            {!! $product->description !!}
-                        </div> -->
-
-                        <!-- <div class="description-content p-3 bg-light rounded">
-    <!-- Titre en haut --
-    <h2 class="card-title mb-3">{{ $product->title }}</h2>
-    <!-- Description en bas --
-    <div class="description-text mt-4">
-        {!! $product->description !!}
-    </div>
-</div> -->
-                        <!-- <div class="description-content p-3  rounded d-flex flex-column"> 
-                            <h2 class="card-title mb-4">{{ $product->title }}</h2>
-                             <div class="description-text mt-auto"> {!! $product->description !!} </div>
-                             </div> -->
-                        
                         <div class="row mt-4">
                             <div class="description-content p-3 rounded d-flex flex-column"> 
                                 <h2 class="card-title mb-4">{{ $product->title }}</h2>
-                                 <div class="description-text mt-auto">
-                                     {!! $product->description !!} 
-                                    </div> 
-                                </div>
+                                <div class="description-text mt-auto">
+                                    {!! $product->description !!} 
+                                </div> 
+                            </div>
                             <div class="col-md-6">
                                 <div class="info-item mb-3">
                                     <strong><i class="bi bi-tag"></i> Catégorie:</strong>
@@ -117,7 +98,9 @@
                 <div class="card-header bg-light">
                     <h5 class="mb-0">
                         <i class="bi bi-chat"></i> Commentaires 
-                        <span class="badge bg-primary ms-2 comment-count">{{ $product->reviews->whereNull('parent_id')->count() }}</span>
+                        <span class="badge bg-primary ms-2 comment-count">
+                            {{ $product->reviews->whereNull('parent_id')->count() }}
+                        </span>
                     </h5>
                 </div>
                 <div class="card-body">
@@ -138,34 +121,34 @@
                     </form>
                     @else
                     <div class="alert alert-info">
-                        <a href="{{ route('login') }}" class="alert-link">Connectez-vous</a> pour ajouter un commentaire.
+                        <a href="{{ route('login') }}" class="alert-link" style="text-decoration: none;">Connectez-vous</a> pour ajouter un commentaire.
                     </div>
                     @endauth
                     
                     <!-- Liste des commentaires -->
                     <div class="comments-list">
-                        @foreach($product->reviews()->whereNull('parent_id') as $review)
-                        @include('partials.review-item', ['review' => $review])
-                        @endforeach
+                        @php
+                            // Récupérer seulement les commentaires principaux (sans parent)
+                            $mainReviews = $product->reviews->whereNull('parent_id');
+                        @endphp
                         
-                        @if($product->reviews->whereNull('parent_id')->count() == 0)
-                        <div class="alert alert-info">
-                            <i class="bi bi-info-circle"></i> Aucun commentaire pour le moment. Soyez le premier à commenter!
-                        </div>
-                        @endif
+                        @forelse($mainReviews as $review)
+                            @include('partials.review-item', ['review' => $review, 'product' => $product])
+                        @empty
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> Aucun commentaire pour le moment. Soyez le premier à commenter!
+                            </div>
+                        @endforelse
                     </div>
                 </div>
             </div>
-        </div>
+        </div> <!-- Fermeture de col-md-8 -->
         
         <!-- Sidebar avec actions -->
         <div class="col-md-4">
             <div class="sticky-top" style="top: 20px;">
                 <!-- Actions -->
                 <div class="card mb-4">
-                    <!-- <div class="card-header">
-                        <h5 class="mb-0">Actions</h5>
-                    </div> -->
                     <div class="card-body">
                         <div class="d-flex justify-content-around mb-3">
                             <!-- Like -->
@@ -173,7 +156,6 @@
                                 @csrf
                                 <button type="submit" class="btn btn-outline-primary">
                                     <i class="bi bi-hand-thumbs-up{{ auth()->check() && $product->userLike && $product->userLike->type == 'like' ? '-fill' : '' }}"></i>
-                                    <!-- <span class="like-count ms-1">{{ $product->likesCount() }}</span> -->
                                 </button>
                             </form>
                             
@@ -182,14 +164,8 @@
                                 @csrf
                                 <button type="submit" class="btn btn-outline-danger">
                                     <i class="bi bi-hand-thumbs-down{{ auth()->check() && $product->userLike && $product->userLike->type == 'dislike' ? '-fill' : '' }}"></i>
-                                    <!-- <span class="dislike-count ms-1">{{ $product->dislikesCount() }}</span> -->
                                 </button>
                             </form>
-                        </div>
-                        
-                        <!-- Statistiques -->
-                        <div class="list-group">
-                           
                         </div>
                     </div>
                 </div>
@@ -238,6 +214,10 @@
                                                 <i class="bi bi-image fs-4 text-secondary"></i>
                                             </div>
                                         @endif
+                                        <!-- <div class="flex-grow-1">
+                                            <h6 class="mb-0" style="font-size: 0.9rem;">{{ Str::limit($similar->title, 40) }}</h6>
+                                            <small class="text-muted">{{ $similar->category->nom_categorie ?? '' }}</small>
+                                        </div> -->
                                     </div> 
                                 </a>
                             </div>
@@ -247,87 +227,366 @@
                 </div>
                 @endif
             </div>
-        </div>
-    </div>
-</div>
+        </div> <!-- Fermeture de col-md-4 -->
+    </div> <!-- Fermeture de row -->
+</div> <!-- Fermeture de container -->
+
+
+
+
 
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Gestion AJAX pour les likes/dislikes
-    document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
-        form.addEventListener('submit', async function(e) {
+document.addEventListener("DOMContentLoaded", () => {
+    const csrfToken = "{{ csrf_token() }}";
+    const productId = {{ $product->id }};
+
+    /* ============================================================
+       ========== 1. COMMENTAIRE : AJOUT PRINCIPAL ================
+       ============================================================ */
+    const commentForm = document.getElementById("comment-form");
+    if (commentForm) {
+        commentForm.addEventListener("submit", async (e) => {
             e.preventDefault();
-            
-            if (!{{ auth()->check() ? 'true' : 'false' }}) {
-                window.location.href = '{{ route("login") }}';
+            const button = commentForm.querySelector("button[type='submit']");
+            const original = button.innerHTML;
+
+            button.disabled = true;
+            button.innerHTML = loader();
+
+            try {
+                const response = await fetch(commentForm.action, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-TOKEN": csrfToken,
+                        "Accept": "application/json",
+                    },
+                    body: new FormData(commentForm),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const list = document.querySelector(".comments-list");
+
+                    if (list.querySelector(".alert")) {
+                        list.innerHTML = data.html;
+                    } else {
+                        list.insertAdjacentHTML("afterbegin", data.html);
+                    }
+
+                    commentForm.reset();
+                    updateCommentCount(1);
+                    showToast(data.message, "success");
+                } else {
+                    showToast(data.message, "error");
+                }
+            } catch (err) {
+                showToast("Erreur lors de l'ajout", "error");
+            }
+
+            button.disabled = false;
+            button.innerHTML = original;
+        });
+    }
+    /* ============================================================
+       ========== 2. DÉLÉGATION : CLICS DYNAMIQUES =================
+       ============================================================ */
+    document.addEventListener("click", async (e) => {
+        /* --- TOGGLE REPLY FORM --- */
+        const replyBtn = e.target.closest(".reply-btn");
+        if (replyBtn) {
+            e.preventDefault();
+            const id = replyBtn.dataset.reviewId;
+            toggleDisplay(`#reply-form-${id}`);
+        }
+
+        /* --- CANCEL REPLY --- */
+        const cancelReply = e.target.closest(".cancel-reply-btn");
+        if (cancelReply) {
+            e.preventDefault();
+            const id = cancelReply.dataset.reviewId;
+            const f = document.getElementById(`reply-form-${id}`);
+            f.style.display = "none";
+            f.querySelector("textarea").value = "";
+        }
+
+        /* --- EDIT BTN --- */
+        const editBtn = e.target.closest(".edit-review-btn");
+        if (editBtn) {
+            e.preventDefault();
+            const id = editBtn.dataset.reviewId;
+            toggleEdit(id, true);
+        }
+
+        /* --- CANCEL EDIT --- */
+        const cancelEdit = e.target.closest(".cancel-edit-btn");
+        if (cancelEdit) {
+            e.preventDefault();
+            const id = cancelEdit.dataset.reviewId;
+            toggleEdit(id, false);
+        }
+
+        /* --- DELETE COMMENT --- */
+        
+         /* SUPPRESSION (LE PLUS IMPORTANT) */
+        const deleteBtn = e.target.closest(".delete-review-btn");
+        if (deleteBtn) {
+            e.preventDefault();
+
+            if (!confirm("Voulez-vous vraiment supprimer ce commentaire ?")) {
                 return;
             }
-            
-            const button = this.querySelector('button');
-            const formData = new FormData(this);
-            
-            // Désactiver le bouton pendant la requête
-            button.disabled = true;
-            const originalText = button.innerHTML;
-            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
-            
+
+            const reviewId = deleteBtn.dataset.reviewId;
+            const reviewElement = document.getElementById(`review-${reviewId}`) ||
+                                  document.getElementById(`reply-${reviewId}`);
+
             try {
-                const response = await fetch(this.action, {
-                    method: 'POST',
+                const response = await fetch(`/reviews/${reviewId}`, {
+                    method: "DELETE",
                     headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/x-www-form-urlencoded',
+                        "X-CSRF-TOKEN": csrfToken,
+                        "Accept": "application/json",
+                        "X-Requested-With": "XMLHttpRequest",
                     },
-                    body: new URLSearchParams(formData)
                 });
-                
+
                 const data = await response.json();
-                
-                if (!response.ok) {
-                    throw new Error(data.message || 'Erreur serveur');
-                }
-                
+
                 if (data.success) {
-                    // Mettre à jour les compteurs
-                    const productCard = this.closest('.product-card') || this.closest('.card');
-                    if (productCard) {
-                        const likeCountSpan = productCard.querySelector('.like-count');
-                        const dislikeCountSpan = productCard.querySelector('.dislike-count');
-                        
-                        if (likeCountSpan) likeCountSpan.textContent = data.likes_count;
-                        if (dislikeCountSpan) dislikeCountSpan.textContent = data.dislikes_count;
-                        
-                        // Mettre à jour les icônes
-                        const likeIcon = productCard.querySelector('.like-form button i');
-                        const dislikeIcon = productCard.querySelector('.dislike-form button i');
-                        
-                        if (likeIcon) {
-                            likeIcon.className = data.liked ? 
-                                'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
-                        }
-                        
-                        if (dislikeIcon) {
-                            dislikeIcon.className = data.disliked ? 
-                                'bi bi-hand-thumbs-down-fill' : 'bi bi-hand-thumbs-down';
-                        }
-                    }
-                    
-                   
+                    reviewElement?.remove();
+                    const deletedCount = data.total_deleted || 1;
+                    updateCommentCount(-deletedCount);
+                    showToast("Commentaire supprimé", "success");
+                } else {
+                    showToast(data.message || "Erreur suppression", "error");
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                showToast(error.message || 'Erreur de connexion', 'error');
-            } finally {
-                button.disabled = false;
-                button.innerHTML = originalText;
+            } catch (err) {
+                console.error(err);
+                showToast("Erreur réseau", "error");
             }
-        });
+        }
     });
-    
+
+    /* ============================================================
+       ========== 3. DÉLÉGATION : SUBMIT FORM DYNAMIQUES ===========
+       ============================================================ */
+    document.addEventListener("submit", async (e) => {
+        /* --- LIKE / DISLIKE DU PRODUIT --- */
+        if (e.target.matches(".like-form") || e.target.matches(".dislike-form")) {
+            e.preventDefault();
+
+            const form = e.target;
+            const button = form.querySelector("button");
+            button.disabled = true;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-TOKEN": csrfToken,
+                        "Accept": "application/json",
+                    },
+                    body: new FormData(form),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.querySelector(".like-form i").className =
+                        data.liked ? "bi bi-hand-thumbs-up-fill" : "bi bi-hand-thumbs-up";
+
+                    document.querySelector(".dislike-form i").className =
+                        data.disliked ? "bi bi-hand-thumbs-down-fill" : "bi bi-hand-thumbs-down";
+                }
+            } catch {
+                showToast("Erreur", "error");
+            }
+
+            button.disabled = false;
+            return;
+        }
+
+// LIKE SUR COMMENTAIRE 
+if (e.target.closest(".like-review-btn")) {
+    e.preventDefault();
+    const btn = e.target.closest(".like-review-btn");
+    const id = btn.dataset.reviewId;
+    const icon = btn.querySelector("i");
+    const count = btn.querySelector("span");
+
+    if (btn.getAttribute("data-loading") === "true") return;
+    btn.setAttribute("data-loading", "true");
+
+    fetch(`/reviews/${id}/like`, {
+        method: "POST",
+        headers: {
+            "X-CSRF-TOKEN": "{{ csrf_token() }}",
+            "X-Requested-With": "XMLHttpRequest",
+            "Accept": "application/json"
+        }
+    })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(data => {
+        if (data.success) {
+            icon.classList.toggle("bi-heart", !data.liked);
+            icon.classList.toggle("bi-heart-fill", data.liked);
+            if (data.liked) icon.classList.add("text-danger");
+            else icon.classList.remove("text-danger");
+            count.textContent = data.likes_count;
+        }
+    })
+    .catch(() => alert("Erreur like"))
+    .finally(() => btn.setAttribute("data-loading", "false"));
+}
+
+
+
+      
+        /* --- SUBMIT REPLY FORM --- */
+        if (e.target.matches(".submit-reply-form")) {
+            e.preventDefault();
+            const form = e.target;
+            const id = form.dataset.reviewId;
+            const button = form.querySelector("button");
+            const original = button.innerHTML;
+
+            button.disabled = true;
+            button.innerHTML = loader();
+
+            try {
+                const response = await fetch(`/products/${productId}/reviews`, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-TOKEN": csrfToken,
+                        "Accept": "application/json",
+                    },
+                    body: new FormData(form),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const container = document.querySelector(`#review-${id} .replies`) ||
+                        createRepliesContainer(id);
+
+                    container.insertAdjacentHTML("beforeend", data.html);
+                    form.closest(".reply-form").style.display = "none";
+                    form.reset();
+                    updateCommentCount(1);
+                    showToast(data.message, "success");
+                }
+            } catch {
+                showToast("Erreur lors de la réponse", "error");
+            }
+
+            button.disabled = false;
+            button.innerHTML = original;
+            return;
+        }
+
+        /* --- EDIT FORM --- */
+        if (e.target.matches(".edit-review-form")) {
+            e.preventDefault();
+            const form = e.target;
+            const id = form.dataset.reviewId;
+
+            const button = form.querySelector("button");
+            const original = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = loader();
+
+            const comment = form.querySelector("textarea").value;
+
+            try {
+                const response = await fetch(`/reviews/${id}`, {
+                    method: "PUT",
+                    headers: {
+                        "X-CSRF-TOKEN": csrfToken,
+                        "Accept": "application/json",
+                        "Content-Type": "application/x-www-form-urlencoded",
+                    },
+                    body: new URLSearchParams({ comment }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById(`review-text-${id}`).textContent = comment;
+                    toggleEdit(id, false);
+                    showToast(data.message, "success");
+                }
+            } catch {
+                showToast("Erreur lors de la modification", "error");
+            }
+
+            button.disabled = false;
+            button.innerHTML = original;
+            return;
+        }
+    });
+
+    /* ============================================================
+       ========== FONCTIONS UTILES ================================
+       ============================================================ */
+    function loader() {
+        return `<span class="spinner-border spinner-border-sm"></span>`;
+    }
+
+    function toggleDisplay(selector) {
+        const el = document.querySelector(selector);
+        el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function toggleEdit(id, state) {
+        document.getElementById(`review-text-${id}`).style.display = state ? "none" : "block";
+        document.getElementById(`edit-form-${id}`).style.display = state ? "block" : "none";
+    }
+
+    function createRepliesContainer(id) {
+        const review = document.querySelector(`#review-${id} .flex-grow-1`);
+        const div = document.createElement("div");
+        div.className = "replies mt-3 ms-4 ps-3 border-start";
+        review.appendChild(div);
+        return div;
+    }
+
+    function updateCommentCount(change) {
+        const el = document.querySelector(".comment-count");
+        const n = parseInt(el.textContent) || 0;
+        el.textContent = Math.max(0, n + change);
+    }
+
+    function showToast(message, type = "info") {
+        const alert = document.createElement("div");
+        alert.className = `alert alert-${type} position-fixed top-0 end-0 m-3 fade show`;
+        alert.style.zIndex = "99999";
+        alert.innerHTML = `
+            <strong>${message}</strong>
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(alert);
+        setTimeout(() => alert.remove(), 3000);
+    }
 });
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <style>
     .product-card img, .media-item img {
