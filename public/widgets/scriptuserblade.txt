@@ -1,0 +1,203 @@
+<!-- Scripts AJAX pour likes/dislikes -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion des likes/dislikes avec AJAX
+    document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!{{ auth()->check() ? 'true' : 'false' }}) {
+                window.location.href = '{{ route("login") }}';
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const button = this.querySelector('button');
+            const icon = button.querySelector('i');
+            const countSpan = button.querySelector('span');
+            
+            // Animation
+            button.disabled = true;
+            icon.classList.add('animate__animated', 'animate__bounceIn');
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mettre à jour les compteurs sur tous les formulaires de cette carte
+                    const productCard = this.closest('.product-card');
+                    
+                    // Mettre à jour like count
+                    const likeCountSpan = productCard.querySelector('.like-count');
+                    if (likeCountSpan) likeCountSpan.textContent = data.likes_count;
+                    
+                    // Mettre à jour dislike count
+                    const dislikeCountSpan = productCard.querySelector('.dislike-count');
+                    if (dislikeCountSpan) dislikeCountSpan.textContent = data.dislikes_count;
+                    
+                    // Mettre à jour les icônes
+                    const likeIcon = productCard.querySelector('.like-form button i');
+                    const dislikeIcon = productCard.querySelector('.dislike-form button i');
+                    
+                    if (likeIcon) {
+                        likeIcon.className = data.liked ? 
+                            'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
+                    }
+                    
+                    if (dislikeIcon) {
+                        dislikeIcon.className = data.disliked ? 
+                            'bi bi-hand-thumbs-down-fill' : 'bi bi-hand-thumbs-down';
+                    }
+                }
+            })
+            .catch(error => console.error('Error:', error))
+            .finally(() => {
+                button.disabled = false;
+                setTimeout(() => {
+                    icon.classList.remove('animate__animated', 'animate__bounceIn');
+                }, 500);
+            });
+        });
+    });
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+// script de show.blade.php
+<!-- Scripts -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion AJAX pour les likes/dislikes
+    document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!{{ auth()->check() ? 'true' : 'false' }}) {
+                window.location.href = '{{ route("login") }}';
+                return;
+            }
+            
+            const formData = new FormData(this);
+            const button = this.querySelector('button');
+            const icon = button.querySelector('i');
+            const countSpan = button.querySelector('span');
+            
+            button.disabled = true;
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mettre à jour les compteurs
+                    const likeCount = document.querySelector('.like-count');
+                    const dislikeCount = document.querySelector('.dislike-count');
+                    
+                    if (likeCount) likeCount.textContent = data.likes_count;
+                    if (dislikeCount) dislikeCount.textContent = data.dislikes_count;
+                    
+                    // Mettre à jour les icônes
+                    const likeIcon = document.querySelector('.like-form button i');
+                    const dislikeIcon = document.querySelector('.dislike-form button i');
+                    
+                    if (likeIcon) {
+                        likeIcon.className = data.liked ? 
+                            'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
+                    }
+                    
+                    if (dislikeIcon) {
+                        dislikeIcon.className = data.disliked ? 
+                            'bi bi-hand-thumbs-down-fill' : 'bi bi-hand-thumbs-down';
+                    }
+                }
+            })
+            .catch(error => console.error('Error:', error))
+            .finally(() => {
+                button.disabled = false;
+            });
+        });
+    });
+    
+    // Gestion AJAX pour l'ajout de commentaire
+    const commentForm = document.getElementById('comment-form');
+    if (commentForm) {
+        commentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const button = this.querySelector('button[type="submit"]');
+            const commentInput = document.getElementById('comment-input');
+            
+            button.disabled = true;
+            button.innerHTML = '<i class="bi bi-hourglass"></i> Publication...';
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Réinitialiser le formulaire
+                    commentInput.value = '';
+                    
+                    // Mettre à jour le compteur de commentaires
+                    const commentCount = document.querySelector('.comment-count');
+                    if (commentCount) {
+                        const currentCount = parseInt(commentCount.textContent);
+                        commentCount.textContent = currentCount + 1;
+                    }
+                    
+                    // Ajouter le nouveau commentaire à la liste
+                    const commentsList = document.querySelector('.comments-list');
+                    const firstAlert = commentsList.querySelector('.alert');
+                    
+                    if (firstAlert) {
+                        firstAlert.remove();
+                    }
+                    
+                    commentsList.insertAdjacentHTML('afterbegin', data.html);
+                }
+            })
+            .catch(error => console.error('Error:', error))
+            .finally(() => {
+                button.disabled = false;
+                button.innerHTML = '<i class="bi bi-send"></i> Publier';
+            });
+        });
+    }
+    
+    // Focus sur le champ commentaire quand on clique sur le lien
+    if (window.location.hash === '#comment-section') {
+        const commentInput = document.getElementById('comment-input');
+        if (commentInput) {
+            commentInput.focus();
+        }
+    }
+});
+</script>

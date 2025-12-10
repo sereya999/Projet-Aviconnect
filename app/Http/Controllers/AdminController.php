@@ -17,6 +17,7 @@ class AdminController extends Controller
             'totalUsers' => User::count(),
             'totalProducts' => Product::count(),
             'totalReviews' => Review::count(),
+            'totalLikes' => Like::count(),
             'recentProducts' => Product::with('media')->latest()->take(5)->get(),
             'productsThisMonth' => Product::whereMonth('created_at', now()->month)->count(),
             'reviewsThisMonth' => Review::whereMonth('created_at', now()->month)->count()
@@ -50,4 +51,18 @@ class AdminController extends Controller
 
         return view('dashboard.admin.moderation', compact('reviews'));
     }
+
+        private function getLikePercentage()
+    {
+        $totalLikes = Like::where('type', 'like')->count();
+        $totalDislikes = Like::where('type', 'dislike')->count();
+        $total = $totalLikes + $totalDislikes;
+        
+        if ($total === 0) {
+            return 0;
+        }
+        
+        return round(($totalLikes / $total) * 100, 2);
+    }
+
 }

@@ -5,23 +5,23 @@
 
 @section('content')
 <div class="container-fluid">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <!--begin::Quick Example-->
-            <div class="card card-secondary card-outline mb-4">
-                <!--begin::Header-->
-                <div class="card-header">
-                    <div class="card-title">Formulaire d'ajout de produit</div>
-                </div>
-                <!--end::Header-->
-                <!--begin::Form-->
-                <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
+    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="row justify-content-center">
+            <!-- Première colonne à gauche -->
+            <div class="col-md-7">
+                <!--begin::Quick Example-->
+                <div class="card card-secondary card-outline mb-4">
+                    <!--begin::Header-->
+                    <div class="card-header">
+                        <div class="card-title">Formulaire d'ajout de produit</div>
+                    </div>
+                    <!--end::Header-->
                     
                     <!--begin::Body-->
                     <div class="card-body">
                         <div class="mb-3">
-                            <label for="title" class="form-label">Titre *</label>
+                            <label for="title" class="form-label">Titre</label>
                             <input type="text" 
                                    class="form-control @error('title') is-invalid @enderror" 
                                    id="title" 
@@ -34,8 +34,11 @@
                         </div>
                         
                         <div class="mb-3">
-                            <label for="description" class="form-label">Description *</label>
-                            <textarea class="form-control @error('description') is-invalid @enderror" 
+                            <label for="description" class="form-label">Description</label>
+                            <div id="editor-container" style="height: 200px;">
+                                {!! old('description') !!}
+                            </div>
+                            <textarea class="form-control d-none @error('description') is-invalid @enderror" 
                                       id="description" 
                                       name="description" 
                                       rows="4" 
@@ -43,64 +46,58 @@
                             @error('description')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            <small class="text-muted">Utilisez les outils ci-dessus pour formater votre texte (gras, italique, etc.)</small>
                         </div>
                         
                         <!-- Nouveau champ Catégorie -->
-                        <!-- <div class="mb-3">
-                            <label for="categorie_id" class="form-label">Catégorie</label>
-                            <select class="form-control @error('category_id') is-invalid @enderror" 
-                                    id="category_id" 
-                                    name="category_id">
-                                <option value="">Aucune</option>
-                                @foreach($categories as $category)
-                                    <option value="{{ $category->id_categorie }}" {{ old('category_id') == $category->id_categorie ? 'selected' : '' }}>
-                                        {{ $category->nom_categorie }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('categorie_id')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div> -->
-
-                        <label for="category_id" class="form-label">Catégorie</label>
-<select class="form-control @error('category_id') is-invalid @enderror" 
-        id="category_id" 
-        name="category_id">
-    <option value="">Aucune</option>
-    @foreach($categories as $category)
-        <option value="{{ $category->id_categorie }}" {{ old('category_id') == $category->id_categorie ? 'selected' : '' }}>
-            {{ $category->nom_categorie }}
-        </option>
-    @endforeach
-</select>
-@error('category_id')
-    <div class="invalid-feedback">{{ $message }}</div>
-@enderror
-                        
-                        <!-- Nouveau champ Tags -->
-                          <!-- Sélection de tags (multiple select) -->
                         <div class="mb-3">
-                            <label for="tags" class="form-label">Tags</label>
-                            <select class="form-control @error('tags') is-invalid @enderror" 
-                                    id="tags" 
-                                    name="tags[]" 
-                                    multiple>
-                                @foreach($tags as $tag)
-                                    <option value="{{ $tag->id_tag }}" 
-                                        {{ in_array($tag->id_tag, old('tags', [])) ? 'selected' : '' }}>
-                                        {{ $tag->nom_tag }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('tags')
-                                <div class="invalid-feedback">{{ $message }}</div>
+                            <label for="category_id" class="form-label">Catégorie</label>
+                            <div class="input-group">
+                                <select class="form-select @error('category_id') is-invalid @enderror" 
+                                        id="category_id" 
+                                        name="category_id"
+                                        required>
+                                    <option value="" disabled selected hidden>Sélectionner une catégorie</option>
+                                    <option value="">Aucune</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id_categorie }}" {{ old('category_id') == $category->id_categorie ? 'selected' : '' }}>
+                                            {{ $category->nom_categorie }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @error('category_id')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
-                            <small class="text-muted">
-                                Maintenez Ctrl (Cmd sur Mac) pour sélectionner plusieurs tags
-                            </small>
                         </div>
-                         <!--------chek utilité---------->
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Tags</label>
+                            <div class="border rounded p-3 bg-light">
+                                <div class="row">
+                                    @foreach($tags as $tag)
+                                    <div class="col-6 col-md-4 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" 
+                                                   type="checkbox" 
+                                                   id="tag_{{ $tag->id_tag }}" 
+                                                   name="tags[]" 
+                                                   value="{{ $tag->id_tag }}"
+                                                   {{ in_array($tag->id_tag, old('tags', [])) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="tag_{{ $tag->id_tag }}">
+                                                {{ $tag->nom_tag }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @error('tags')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <!--------chek utilité---------->
                         <div class="mb-3 form-check">
                             <input type="checkbox" 
                                    class="form-check-input" 
@@ -109,8 +106,35 @@
                                    value="1" 
                                    checked>
                             <label class="form-check-label" for="is_useful">Produit utile</label>
-                        </div>
-                        
+                        </div>   
+                    </div>
+                    <!--end::Body-->
+                    <!-- Boutons en bas des deux colonnes -->
+                    <div class="card-footer d-flex justify-content-between">
+                        <a href="{{ route('products.index') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Ajouter le produit
+                        </button>
+                    </div>
+                    <!--end::Footer-->
+                </div>
+            </div>
+            <!-- Fin première colonne -->
+
+            <!-- Deuxième colonne à droite -->
+            <div class="col-md-5">
+                <!--begin::Quick Example-->
+                <div class="card card-secondary card-outline mb-4">
+                    <!--begin::Header-->
+                    <div class="card-header">
+                        <div class="card-title">Images & Médias</div>
+                    </div>
+                    <!--end::Header-->
+                    
+                    <!--begin::Body-->
+                    <div class="card-body">
                         <!-- Champ de téléchargement de médias -->
                         <div class="input-group mb-3">
                             <input type="file" 
@@ -143,24 +167,50 @@
                         </div>
                     </div>
                     <!--end::Body-->
-                    <!--begin::Footer-->
-                    <div class="card-footer d-flex justify-content-between">
-                        <a href="{{ route('products.index') }}" class="btn btn-secondary">
-                            <i class="bi bi-x-circle"></i> Annuler
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle"></i> Ajouter le produit
-                        </button>
-                    </div>
-                    <!--end::Footer-->
-                </form>
-                <!--end::Form-->
+                </div>
             </div>
+            <!-- Fin deuxième colonne -->
         </div>
-    </div>
+    </form>
 </div>
 
+<!-- Inclure Quill.js pour l'éditeur de texte -->
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+
 <script>
+
+    // Initialiser l'éditeur Quill
+var quill = new Quill('#editor-container', {
+    theme: 'snow',
+    modules: {
+        toolbar: [
+            ['bold', 'italic', 'underline', 'strike'],
+            ['blockquote', 'code-block'],
+            [{ 'header': 1 }, { 'header': 2 }],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            [{ 'script': 'sub'}, { 'script': 'super' }],
+            [{ 'indent': '-1'}, { 'indent': '+1' }],
+            [{ 'direction': 'rtl' }],
+            [{ 'size': ['small', false, 'large', 'huge'] }],
+            [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+            [{ 'color': [] }, { 'background': [] }],
+            [{ 'font': [] }],
+            [{ 'align': [] }],
+            ['clean'],
+            ['link', 'image', 'video']
+        ]
+    },
+    placeholder: 'Rédigez la description de votre produit...'
+});
+
+// Synchroniser le contenu de Quill avec le textarea
+quill.on('text-change', function() {
+    document.getElementById('description').value = quill.root.innerHTML;
+});
+
+
 // Tableau pour stocker les fichiers
 let selectedFiles = [];
 
@@ -327,3 +377,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endsection
+
+
+

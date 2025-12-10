@@ -40,15 +40,30 @@ class LoginController extends Controller
     }
 
 
-     protected function authenticated(Request $request, $user)
-    {
-        // Vérifier si l'utilisateur est actif
-        if (!$user->isActive()) {
-            auth()->logout();
-            return redirect()->route('login')
-                ->with('error', 'Votre compte a été désactivé.');
-        }
+    
 
-        return redirect()->route('dashboard');
+protected function authenticated(Request $request, $user)
+{
+    // Rediriger vers la page stockée ou dashboard par défaut
+    if ($request->session()->has('redirect_after_login')) {
+        $redirectUrl = $request->session()->get('redirect_after_login');
+        $request->session()->forget('redirect_after_login');
+        return redirect($redirectUrl);
     }
+    
+    return redirect()->intended($this->redirectPath());
+}
+
+// Ou dans la méthode showLoginForm
+public function showLoginForm(Request $request)
+{
+    // Stocker l'URL de redirection si présente dans l'URL
+    if ($request->has('redirect')) {
+        session(['redirect_after_login' => urldecode($request->redirect)]);
+    } else if ($request->session()->has('url.intended')) {
+        session(['redirect_after_login' => $request->session()->get('url.intended')]);
+    }
+    
+    return view('auth.login');
+}
 }
