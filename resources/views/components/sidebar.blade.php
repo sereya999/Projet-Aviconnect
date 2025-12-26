@@ -23,7 +23,7 @@
     <!--end::Brand Link-->
   </div>
   <!--end::Sidebar Brand-->
-  
+
   <!--begin::Sidebar Wrapper-->
   <div class="sidebar-wrapper">
     <nav class="mt-2">
@@ -64,16 +64,16 @@
         </li>
 
         <li class="nav-item">
-          <a href="{{ route('admin.reviews.moderation') }}" class="nav-link {{ request()->routeIs('admin.moderation*') ? 'active' : '' }}">
+         {{-- <a href="{{ route('admin.reviews.moderation') }}" class="nav-link {{ request()->routeIs('admin.moderation*') ? 'active' : '' }}">
             <i class="nav-icon bi bi-shield-check"></i>
             <p>Modération Avis</p>
-          </a>
+          </a>--}}
         </li>
 
         <!-- SECTION SUPER ADMIN -->
         @if(auth()->user()->isSuperAdmin())
         <li class="nav-header">SUPER ADMIN</li>
-        
+
         <li class="nav-item">
           <a href="{{ route('super-admin.system') }}" class="nav-link {{ request()->routeIs('super-admin.system') ? 'active' : '' }}">
             <i class="nav-icon bi bi-gear"></i>

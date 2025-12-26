@@ -40,7 +40,7 @@ Route::post('/register', [RegisterController::class, 'register']);
 
 
 // Dashboard unique pour tous les utilisateurs
-Route::middleware(['auth', 'active.user'])->group(function () {
+Route::prefix('admin')-> middleware(['auth', 'active.user'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
@@ -83,7 +83,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
        // Gestion des utilisateurs
         Route::get('/users', [AdminController::class, 'users'])->name('users');
-        
+
         // Modération
         // Route::get('/moderation', [AdminController::class, 'moderation'])->name('moderation');
          Route::get('/likes-stats', [AdminController::class, 'likesStats'])->name('likes.stats');
@@ -96,18 +96,18 @@ Route::middleware(['auth', 'check.user.active'])->group(function () {
 
     // Like un produit
     Route::post('/products/{product}/like', [ProductLikeController::class, 'toggleLike'])->name('user.likes.toggle');
-    
+
     // Dislike un produit
     Route::post('/products/{product}/dislike', [ProductLikeController::class, 'toggleDislike'])->name('user.dislikes.toggle');
-    
+
     // Ajouter un commentaire
     Route::post('/products/{product}/reviews', [ReviewController::class, 'store'])->name('user.reviews.store');
-    
+
     // Répondre à un commentaire (si nécessaire)
     // Route::post('/reviews/{review}/reply', [ReviewController::class, 'storeReply'])->name('user.reviews.reply');
      // Like sur un commentaire
     Route::post('/reviews/{review}/like', [ReviewController::class, 'toggleLike'])->name('user.reviews.like');
-    
+
     // REMPLACE PAR ÇA (utilise le paramètre {review} comme Laravel l'attend)
 Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('user.reviews.update');
 Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('user.reviews.destroy');
@@ -131,11 +131,11 @@ Route::middleware(['auth'])->group(function () {
     // Profil utilisateur
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
-    
+
     // Mot de passe
     Route::get('/change-password', [PasswordController::class, 'edit'])->name('change-password.edit');
     Route::put('/change-password', [PasswordController::class, 'update'])->name('change-password.update');
-    
+
     // Avatar
     Route::get('/avatar', [AvatarController::class, 'edit'])->name('avatar.edit');
     Route::post('/avatar', [AvatarController::class, 'update'])->name('avatar.update');

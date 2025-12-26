@@ -26,7 +26,7 @@ class ReviewController extends Controller
             ]);
 
             $review->load(['user', 'replies', 'reviewLikes']);
-            
+
             if ($request->ajax()) {
                 $html = '';
                 if ($request->parent_id) {
@@ -34,7 +34,7 @@ class ReviewController extends Controller
                 } else {
                     $html = view('partials.review-item', ['review' => $review])->render();
                 }
-                
+
                 return response()->json([
                     'success' => true,
                     'review' => $review,
@@ -44,28 +44,28 @@ class ReviewController extends Controller
             }
 
             return back()->with('success', 'Commentaire ajouté !');
-            
+
         } catch (\Exception $e) {
             Log::error('Erreur ajout commentaire: ' . $e->getMessage());
-            
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Erreur: ' . $e->getMessage()
                 ], 500);
             }
-            
+
             return back()->with('error', 'Erreur lors de l\'ajout');
         }
     }
 
     public function update(Request $request, $id)
     {
-        
+
         try {
             // Trouver le commentaire par ID
             $review = Review::find($id);
-            
+
             if (!$review) {
                 if ($request->ajax()) {
                     return response()->json([
@@ -75,7 +75,7 @@ class ReviewController extends Controller
                 }
                 return back()->with('error', 'Commentaire non trouvé');
             }
-            
+
             // Vérifier les autorisations
             if (!auth()->check() || auth()->id() != $review->user_id) {
                 if ($request->ajax()) {
@@ -90,7 +90,7 @@ class ReviewController extends Controller
             $request->validate([
                 'comment' => 'required|string|max:500'
             ]);
-            
+
             $review->update(['comment' => $request->comment]);
 
             if ($request->ajax()) {
@@ -102,27 +102,27 @@ class ReviewController extends Controller
             }
 
             return back()->with('success', 'Commentaire modifié !');
-            
+
         } catch (\Exception $e) {
             Log::error('Erreur modification commentaire: ' . $e->getMessage());
-            
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Erreur: ' . $e->getMessage()
                 ], 500);
             }
-            
+
             return back()->with('error', 'Erreur lors de la modification');
         }
     }
-    
+
     public function destroy(Request $request, $id)
     {
         try {
             // Trouver le commentaire par ID
             $review = Review::find($id);
-            
+
             if (!$review) {
                 if ($request->ajax()) {
                     return response()->json([
@@ -132,7 +132,7 @@ class ReviewController extends Controller
                 }
                 return back()->with('error', 'Commentaire non trouvé');
             }
-            
+
             // Vérifier les autorisations
             if (!auth()->check() || auth()->id() != $review->user_id) {
                 if ($request->ajax()) {
@@ -143,7 +143,7 @@ class ReviewController extends Controller
                 }
                 return back()->with('error', 'Non autorisé');
             }
-        
+
 
             // Compter le nombre total d'éléments supprimés
         $repliesCount = $review->replies()->count();
@@ -156,7 +156,7 @@ class ReviewController extends Controller
             $review->replies()->delete();
             $review->reviewLikes()->delete();
             $review->delete();
-            
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
@@ -166,17 +166,17 @@ class ReviewController extends Controller
             }
 
             return back()->with('success', 'Commentaire supprimé !');
-            
+
         } catch (\Exception $e) {
             Log::error('Erreur suppression commentaire: ' . $e->getMessage());
-            
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Erreur: ' . $e->getMessage()
                 ], 500);
             }
-            
+
             return back()->with('error', 'Erreur lors de la suppression');
         }
     }
@@ -185,28 +185,28 @@ class ReviewController extends Controller
     {
         try {
             $user = auth()->user();
-            
+
             if (!$user) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Vous devez être connecté'
                 ], 401);
             }
-            
+
             // Trouver le commentaire par ID
             $review = Review::find($id);
-            
+
             if (!$review) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Commentaire non trouvé'
                 ], 404);
             }
-            
+
             $existingLike = ReviewLike::where('user_id', $user->id)
                 ->where('review_id', $review->id)
                 ->first();
-            
+
             if ($existingLike) {
                 $existingLike->delete();
                 $liked = false;
@@ -219,9 +219,9 @@ class ReviewController extends Controller
                 $liked = true;
                 $message = 'Commentaire aimé';
             }
-            
+
             $likesCount = $review->reviewLikes()->count();
-            
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
@@ -230,19 +230,19 @@ class ReviewController extends Controller
                     'liked' => $liked
                 ]);
             }
-            
+
             return back()->with('success', $message);
-            
+
         } catch (\Exception $e) {
             Log::error('Erreur like commentaire: ' . $e->getMessage());
-            
+
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Erreur: ' . $e->getMessage()
                 ], 500);
             }
-            
+
             return back()->with('error', 'Erreur lors du like');
         }
     }

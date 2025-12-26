@@ -1,9 +1,10 @@
-@extends('layouts.app')
+@extends('layouts.front')
 
 @section('title', 'Produits')
 @section('page-title', 'Découvrir les produits')
 
 @section('content')
+
 <div class="container">
     <!-- Filtres -->
     <div class="row mb-4">
@@ -13,7 +14,7 @@
                     <form action="{{ route('user.index') }}" method="GET" class="row g-3" id="filter-form">
                         <div class="col-md-3">
                             <label for="search" class="form-label">Rechercher</label>
-                            <input type="text" class="form-control" id="search" name="search" 
+                            <input type="text" class="form-control" id="search" name="search"
                                    value="{{ request('search') }}" placeholder="Rechercher un produit...">
                         </div>
                         <div class="col-md-2">
@@ -21,7 +22,7 @@
                             <select class="form-select" id="category" name="category">
                                 <option value="">Toutes</option>
                                 @foreach($categories as $category)
-                                <option value="{{ $category->id_categorie }}" 
+                                <option value="{{ $category->id_categorie }}"
                                     {{ request('category') == $category->id_categorie ? 'selected' : '' }}>
                                     {{ $category->nom_categorie }}
                                 </option>
@@ -64,8 +65,8 @@
                     @php $firstMedia = $product->media->first(); @endphp
                     <a href="{{ route('user.show', $product) }}" class="text-decoration-none">
                         @if(in_array($firstMedia->file_type, ['image/jpeg', 'image/png', 'image/gif']))
-                        <img src="{{ asset($firstMedia->file_path) }}" 
-                             class="card-img-top" 
+                        <img src="{{ asset($firstMedia->file_path) }}"
+                             class="card-img-top"
                              alt="{{ $product->title }}"
                              style="height: 300px; object-fit: cover; width: 100%; cursor: pointer;">
                         @elseif($firstMedia->file_type == 'video/mp4')
@@ -78,7 +79,7 @@
                             </div>
                         </div>
                         @elseif($firstMedia->file_type == 'audio/mpeg')
-                        <div class="audio-thumbnail d-flex align-items-center justify-content-center bg-light" 
+                        <div class="audio-thumbnail d-flex align-items-center justify-content-center bg-light"
                              style="height: 200px;">
                             <i class="bi bi-music-note-beamed fs-1 text-secondary"></i>
                         </div>
@@ -87,7 +88,7 @@
                 @else
                 <!-- Aucun média -->
                 <a href="{{ route('user.show', $product) }}" class="text-decoration-none">
-                    <div class="no-media d-flex align-items-center justify-content-center bg-light" 
+                    <div class="no-media d-flex align-items-center justify-content-center bg-light"
                          style="height: 200px;">
                         <i class="bi bi-image fs-1 text-secondary"></i>
                     </div>
@@ -96,11 +97,11 @@
 
                 <div class="card-body d-flex flex-column">
                     <!-- <h5 class="card-title">{{ $product->title }}</h5> -->
-<!--                     
+<!--
                     <p class="card-text flex-grow-1">
                         {!! Str::limit(strip_tags($product->description), 100) !!}
                     </p> -->
-                    
+
                     <!-- Informations produit -->
                     <!-- <div class="mb-2">
                         @if($product->is_useful)
@@ -108,7 +109,7 @@
                         @else
                         <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Non utile</span>
                         @endif
-                        
+
                         @if($product->category)
                         <span class="badge bg-info ms-1">{{ $product->category->nom_categorie }}</span>
                         @endif
@@ -125,7 +126,7 @@
                                     <span class="like-count ms-1">{{ $product->likesCount() }}</span>
                                 </button>
                             </form>
-                            
+
                             <form action="{{ route('user.dislikes.toggle', $product) }}" method="POST" class="dislike-form me-3">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-outline-danger p-1">
@@ -134,7 +135,7 @@
                                 </button>
                             </form>
                         </div>
-                        
+
                         <!-- Commentaire -->
                         <a href="{{ route('user.show', $product) }}#comment-section" class="btn btn-sm btn-outline-secondary p-1 text-decoration-none">
                             <i class="bi bi-chat"></i>
@@ -201,7 +202,7 @@ document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
                 const likeIcon = productCard.querySelector('.like-form button i');
                 const dislikeIcon = productCard.querySelector('.dislike-form button i');
 
-                likeIcon.className = data.liked ? 
+                likeIcon.className = data.liked ?
                     'bi bi-hand-thumbs-up-fill' : 'bi bi-hand-thumbs-up';
 
                 dislikeIcon.className = data.disliked ?
@@ -213,7 +214,7 @@ document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
     });
 });
 
-    
+
 </script>
 
 <style>
@@ -221,12 +222,12 @@ document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
         transition: transform 0.3s ease, box-shadow 0.3s ease;
         border: 1px solid #e0e0e0;
     }
-    
+
     .product-card:hover {
         transform: translateY(-5px);
         box-shadow: 0 10px 20px rgba(0,0,0,0.1);
     }
-    
+
     .video-overlay {
         position: absolute;
         top: 0;
@@ -239,29 +240,29 @@ document.querySelectorAll('.like-form, .dislike-form').forEach(form => {
         justify-content: center;
         opacity: 0.8;
     }
-    
+
     .product-card img {
         cursor: pointer;
         transition: opacity 0.3s ease;
     }
-    
+
     .product-card img:hover {
         opacity: 0.9;
     }
-    
+
     .no-media {
         cursor: pointer;
         transition: background-color 0.3s ease;
     }
-    
+
     .no-media:hover {
         background-color: #f8f9fa !important;
     }
-    
+
     .d-flex.align-items-center > * {
         margin-right: 0.5rem;
     }
-    
+
     .d-flex.align-items-center > *:last-child {
         margin-right: 0;
     }
