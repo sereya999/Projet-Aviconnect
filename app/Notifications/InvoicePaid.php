@@ -16,7 +16,7 @@ class InvoicePaid extends Notification
     /**
      * Create a new notification instance.
      */
-    public function __construct(  Review $review)
+    public function __construct(    $review)
     {
         $this->review = $review;
     }
