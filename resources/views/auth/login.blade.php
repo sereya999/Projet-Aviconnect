@@ -78,15 +78,24 @@
             </div>
 
             <!-- Liens supplémentaires -->
-            @if (Route::has('password.request'))
-                <p class="mb-1">
+            <!-- @if (Route::has('password.request'))
+                <p class="mb-1 text-decoration-none">
                     <a href="{{ route('password.request') }}">Mot de passe oublié ?</a>
                 </p>
             @endif
             
-            <p class="mb-0">
+            <p class="mb-0 text-decoration-none">
                 <a href="{{ route('register') }}" class="text-center">Créer un nouveau compte</a>
-            </p>
+            </p> -->
+            @if (Route::has('password.request'))
+    <p class="mb-1">
+        <a href="{{ route('password.request') }}" style="text-decoration: none;">Mot de passe oublié ?</a>
+    </p>
+@endif
+
+<p class="mb-0">
+    <a href="{{ route('register') }}" style="text-decoration: none;">Créer un nouveau compte</a>
+</p>
         </div>
     </div>
 

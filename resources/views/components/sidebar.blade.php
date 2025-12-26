@@ -1,3 +1,8 @@
+@auth
+    @php
+        $user = auth()->user();
+    @endphp
+@if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
 <!--begin::Sidebar-->
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
   <!--begin::Sidebar Brand-->
@@ -18,7 +23,7 @@
     <!--end::Brand Link-->
   </div>
   <!--end::Sidebar Brand-->
-  
+
   <!--begin::Sidebar Wrapper-->
   <div class="sidebar-wrapper">
     <nav class="mt-2">
@@ -29,99 +34,60 @@
         role="menu"
         data-accordion="false"
       >
-        <!-- Section Accueil/Tableau de bord -->
+        <!-- SECTION ADMINISTRATEURS -->
         <li class="nav-item">
-          <a href="{{ route('dashboard') }}" class="nav-link active">
+          <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
             <i class="nav-icon bi bi-speedometer2"></i>
             <p>Tableau de bord</p>
           </a>
         </li>
 
-        <!-- Section commune à tous les utilisateurs -->
         <li class="nav-item">
-          <a href="#" class="nav-link">
+          <a href="{{ route('admin.categories.accueil') }}" class="nav-link {{ request()->routeIs('admin.categories*') ? 'active' : '' }}">
+            <i class="nav-icon bi bi-tags"></i>
+            <p>Catégories</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{{ route('admin.tags.accueil') }}" class="nav-link {{ request()->routeIs('admin.tags*') ? 'active' : '' }}">
+            <i class="nav-icon bi bi-tag"></i>
+            <p>Tags</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('products*') ? 'active' : '' }}">
             <i class="nav-icon bi bi-box-seam"></i>
-            <p>Produits</p>
+            <p>Gestion Produits</p>
           </a>
         </li>
 
         <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-chat-text"></i>
-            <p>Mes Avis</p>
-          </a>
-        </li>
-
-        <!-- Section seulement pour les utilisateurs normaux -->
-        @if(auth()->user()->isUser())
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-heart"></i>
-            <p>Favoris</p>
-          </a>
-        </li>
-        @endif
-
-        <!-- Section Admin et Super Admin -->
-        @if(auth()->user()->isAdmin() || auth()->user()->isSuperAdmin())
-        <li class="nav-header">ADMINISTRATION</li>
-        
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-people"></i>
-            <p>Gestion Utilisateurs</p>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a href="#" class="nav-link">
+         {{-- <a href="{{ route('admin.reviews.moderation') }}" class="nav-link {{ request()->routeIs('admin.moderation*') ? 'active' : '' }}">
             <i class="nav-icon bi bi-shield-check"></i>
             <p>Modération Avis</p>
-          </a>
+          </a>--}}
         </li>
 
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-bar-chart"></i>
-            <p>Statistiques</p>
-          </a>
-        </li>
-        @endif
-
-        <!-- Section Super Admin uniquement -->
+        <!-- SECTION SUPER ADMIN -->
         @if(auth()->user()->isSuperAdmin())
         <li class="nav-header">SUPER ADMIN</li>
-        
+
         <li class="nav-item">
-          <a href="#" class="nav-link">
+          <a href="{{ route('super-admin.system') }}" class="nav-link {{ request()->routeIs('super-admin.system') ? 'active' : '' }}">
             <i class="nav-icon bi bi-gear"></i>
             <p>Paramètres Système</p>
           </a>
         </li>
 
         <li class="nav-item">
-          <a href="#" class="nav-link">
+          <a href="{{ route('super-admin.performance') }}" class="nav-link {{ request()->routeIs('super-admin.performance') ? 'active' : '' }}">
             <i class="nav-icon bi bi-database"></i>
             <p>Backup Base</p>
           </a>
         </li>
         @endif
-
-        <!-- Section commune supplémentaire -->
-        <li class="nav-header">COMPTE</li>
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-person"></i>
-            <p>Mon Profil</p>
-          </a>
-        </li>
-
-        <li class="nav-item">
-          <a href="#" class="nav-link">
-            <i class="nav-icon bi bi-question-circle"></i>
-            <p>Aide & Support</p>
-          </a>
-        </li>
       </ul>
       <!--end::Sidebar Menu-->
     </nav>
@@ -129,3 +95,5 @@
   <!--end::Sidebar Wrapper-->
 </aside>
 <!--end::Sidebar-->
+@endif
+@endauth

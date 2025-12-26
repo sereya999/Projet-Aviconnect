@@ -77,7 +77,7 @@
                             <input class="form-check-input @error('terms') is-invalid @enderror" 
                                    type="checkbox" name="terms" id="terms" required>
                             <label class="form-check-label" for="terms">
-                                J'accepte les <a href="#">conditions d'utilisation</a>
+                                J'accepte les <a href="#" style="text-decoration: none";>conditions d'utilisation</a>
                             </label>
                             @error('terms')
                                 <div class="invalid-feedback">
@@ -104,7 +104,7 @@
             </div>
 
             <p class="mb-0">
-                <a href="{{ route('login') }}" class="text-center">J'ai déjà un compte</a>
+                <a href="{{ route('login') }}" style="text-decoration: none"; class="text-center">J'ai déjà un compte</a>
             </p>
         </div>
     </div>
