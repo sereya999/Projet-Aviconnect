@@ -1,23 +1,33 @@
-<x-mail::message>
-# Vérification de votre adresse email
+{{-- resources/views/vendor/notifications/email.blade.php --}}
 
-Bonjour {{ $user->name ?? 'cher utilisateur' }},
+@extends('emails.layout')
 
-Merci de vous être inscrit sur **ProductReview** !
+@section('email_content')
+    <h1 style="text-align: center; color: #007bff; margin-bottom: 30px;">
+        {{ $subject ?? 'Notification AvisConnect' }}
+    </h1>
 
-Pour activer votre compte et commencer à publier vos avis sur les produits, veuillez cliquer sur le bouton ci-dessous :
+    {!! $content ?? '' !!}
 
-<x-mail::button :url="$url" color="primary">
-    Vérifier mon email maintenant
-</x-mail::button>
+    @if(isset($actionText) && isset($actionUrl))
+        <p style="text-align: center; margin: 40px 0;">
+            <a href="{{ $actionUrl }}" class="button">
+                {{ $actionText }}
+            </a>
+        </p>
+    @endif
 
-Ce lien est valable pendant **60 minutes** pour des raisons de sécurité.
+    <p>
+        Cordialement,<br>
+        <strong>L’équipe AvisConnect</strong>
+    </p>
 
-Si vous n’avez pas créé de compte sur ProductReview, vous pouvez ignorer cet email en toute sécurité.
-
-À très bientôt sur le site !  
-**L’équipe ProductReview**
-
-<small>Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br>
-{{ $url }}</small>
-</x-mail::message>
+    <p>
+        <small>
+            Si vous avez reçu cet email par erreur, ignorez-le simplement.
+            @if(isset($actionUrl))
+                <br>Lien direct : {{ $actionUrl }}
+            @endif
+        </small>
+    </p>
+@endsection

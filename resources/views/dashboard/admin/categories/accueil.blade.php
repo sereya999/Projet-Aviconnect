@@ -35,7 +35,7 @@
                     <table class="table table-sm">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                {{-- <th>#</th> --}}
                                 <th>Nom-Categorie</th>
                                 <th>Nombre-Produits</th>
                                 <th>Actions</th>
@@ -44,7 +44,7 @@
                         <tbody>
                             @foreach($categories as $category)
                             <tr class="align-middle">
-                                <td>{{ $category->id_categorie }}</td>
+                                {{-- <td>{{ $category->id_categorie }}</td> --}}
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <!-- <span class="badge bg-info me-2">
@@ -64,7 +64,7 @@
                                            class="btn btn-sm btn-warning" title="Modifier">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form action="{{ route('admin.categories.destroy', $category) }}" 
+                                        {{-- <form action="{{ route('admin.categories.destroy', $category) }}" 
                                               method="POST" 
                                               class="d-inline">
                                             @csrf
@@ -75,7 +75,17 @@
                                                     title="Supprimer">
                                                 <i class="bi bi-trash"></i>
                                             </button>
-                                        </form>
+                                        </form> --}}
+                                        <!-- Bouton qui ouvre le modal -->
+                                        <button type="button" 
+                                                class="btn btn-sm btn-danger delete-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal"
+                                                data-id="{{ $category->id_categorie }}"
+                                                data-name="{{ $category->nom_categorie }}"
+                                                data-url="{{ route('admin.categories.destroy', $category) }}">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -128,4 +138,65 @@
         </div>
     </div>
 </div>
+
+<!-- MODAL DE CONFIRMATION DE SUPPRESSION -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body text-center py-4">
+                <p class="fs-5 mb-1">Voulez-vous vraiment supprimer :</p>
+                <p class="fw-bold text-danger mb-4" id="category-name-to-delete"></p>
+                
+                {{-- <small class="text-muted">
+                    Cette action est irréversible. Les produits associés pourraient être affectés.
+                </small> --}}
+            </div>
+            
+            <div class="modal-footer justify-content-center gap-3">
+                <button type="button" class="btn btn-outline-secondary px-5" data-bs-dismiss="modal">
+                    Annuler
+                </button>
+                
+                <form id="delete-form" method="POST" class="d-inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger px-5">
+                        <i class="bi bi-trash me-1"></i> Supprimer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteForm = document.getElementById('delete-form');
+    const categoryNameSpan = document.getElementById('category-name-to-delete');
+
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const name = this.getAttribute('data-name');
+            const url = this.getAttribute('data-url');
+
+            // Mise à jour du nom affiché
+            categoryNameSpan.textContent = name;
+
+            // Mise à jour de l'action du formulaire
+            deleteForm.action = url;
+        });
+    });
+});
+</script>
 @endsection

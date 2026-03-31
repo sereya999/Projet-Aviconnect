@@ -6,7 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\BroadcastMessage;
-
+use Illuminate\Support\Str; // ← AJOUTE ÇA !
 class CommentLikedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
@@ -29,12 +29,13 @@ class CommentLikedNotification extends Notification implements ShouldQueue
 
     public function toArray($notifiable)
     {
-        $action = $this->isLike ? 'aimé' : 'n\'a pas aimé';
+        $action = $this->isLike ? 'a aimé' : 'n\'a pas aimé';
         return [
             'type' => 'comment_vote',
             'voter_id' => $this->voter->id,
             'voter_name' => $this->voter->name,
             'voter_avatar' => $this->voter->avatar_url,
+            'is_like' => $this->isLike, // ← AJOUTE ÇA OBLIGATOIREMENT
             'action' => $action,
             'comment_excerpt' => Str::limit($this->review->comment, 50),
             'product_id' => $this->review->product_id,

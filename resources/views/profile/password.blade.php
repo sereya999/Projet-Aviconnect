@@ -1,9 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.front')
 
 @section('content')
-<div class="container">
+<div class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-md-6">
+        <div class="col-md-6 col-lg-6">
             <!--begin::Quick Example-->
             <div class="card card-primary card-outline mb-4">
                 <!--begin::Header-->
@@ -96,13 +96,21 @@
                     </div>
                     <!--end::Body-->
                     <!--begin::Footer-->
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle me-1"></i> Mettre à jour
-                        </button>
+                    {{-- <div class="card-footer">
                         <a href="{{ url()->previous() }}" class="btn btn-secondary">
                             <i class="bi bi-x-circle me-1"></i> Annuler
                         </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i> Mettre à jour
+                        </button>
+                    </div> --}}
+                     <div class="card-footer">
+                        <a href="{{ url()->previous() }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle me-1"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i> Mettre à jour
+                        </button>
                     </div>
                     <!--end::Footer-->
                 </form>

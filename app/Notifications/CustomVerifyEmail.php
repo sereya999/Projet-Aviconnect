@@ -37,7 +37,7 @@ class CustomVerifyEmail extends Notification
     $verificationUrl = $this->verificationUrl($notifiable);
 
     return (new MailMessage)
-    ->subject('Bienvenue ' . $notifiable->name . ' ! Activez votre compte ProductReview')
+    ->subject('Bienvenue ' . $notifiable->name . ' ! Activez votre compte AvisConnect')
         ->markdown('vendor.notifications.email-verification', [
              'url' => $verificationUrl,          // ← Ici on passe la variable
             'user' => $notifiable, 

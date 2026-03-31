@@ -6,23 +6,7 @@
 @section('content')
 <!-- Info boxes -->
 <div class="row">
-    <div class="col-12 col-sm-6 col-md-3">
-        <div class="info-box">
-            <span class="info-box-icon text-bg-primary shadow-sm">
-                <i class="bi bi-people-fill"></i>
-            </span>
-            <div class="info-box-content">
-                <span class="info-box-text">Utilisateurs</span>
-                <span class="info-box-number">
-                    {{ $stats['totalUsers'] }}
-                </span>
-            </div>
-            <!-- /.info-box-content -->
-        </div>
-        <!-- /.info-box -->
-    </div>
-    <!-- /.col -->
-    
+    <!-- Les autres boîtes restent inchangées -->
     <div class="col-12 col-sm-6 col-md-3">
         <div class="info-box">
             <span class="info-box-icon text-bg-success shadow-sm">
@@ -30,19 +14,13 @@
             </span>
             <div class="info-box-content">
                 <span class="info-box-text">Produits</span>
-                <span class="info-box-number">
-                    {{ $stats['totalProducts'] }}
-                </span>
+                <span class="info-box-number">{{ $stats['totalProducts'] }}</span>
             </div>
-            <!-- /.info-box-content -->
         </div>
-        <!-- /.info-box -->
     </div>
-    <!-- /.col -->
-    
-    <!-- fix for small devices only -->
+
     <div class="clearfix hidden-md-up d-block d-sm-none"></div>
-    
+
     <div class="col-12 col-sm-6 col-md-3">
         <div class="info-box">
             <span class="info-box-icon text-bg-warning shadow-sm">
@@ -50,16 +28,11 @@
             </span>
             <div class="info-box-content">
                 <span class="info-box-text">Avis</span>
-                <span class="info-box-number">
-                    {{ $stats['totalReviews'] }}
-                </span>
+                <span class="info-box-number">{{ $stats['totalReviews'] }}</span>
             </div>
-            <!-- /.info-box-content -->
         </div>
-        <!-- /.info-box -->
     </div>
-    <!-- /.col -->
-    
+
     <div class="col-12 col-sm-6 col-md-3">
         <div class="info-box">
             <span class="info-box-icon text-bg-danger shadow-sm">
@@ -67,17 +40,24 @@
             </span>
             <div class="info-box-content">
                 <span class="info-box-text">Likes</span>
-                <span class="info-box-number">
-                    {{ $stats['totalLikes'] }}
-                </span>
+                <span class="info-box-number">{{ $stats['totalLikes'] }}</span>
             </div>
-            <!-- /.info-box-content -->
         </div>
-        <!-- /.info-box -->
     </div>
-    <!-- /.col -->
+
+    <div class="col-12 col-sm-6 col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon text-bg-danger shadow-sm">
+                <i class="bi bi-hand-thumbs-down-fill"></i>
+            </span>
+            <div class="info-box-content">
+                <span class="info-box-text">DisLikes</span>
+                <span class="info-box-number">{{ $stats['totalDislikes'] }}</span>
+            </div>
+        </div>
+    </div>
 </div>
-<!-- /.row -->
+
 
 <!-- Deuxième ligne de statistiques - Version avancée -->
 <div class="row mt-4">
@@ -102,89 +82,77 @@
                         </div>
                     </div>
                     
-                    <div class="col-md-4">
-                        <div class="percentage-summary">
-                            @php
-                                $maxValue = max([
-                                    $stats['productsThisMonth'], 
-                                    $stats['reviewsThisMonth'], 
-                                    $stats['likesThisMonth'], 
-                                    $stats['dislikesThisMonth']
-                                ]);
-                                
-                                $productsPercent = $maxValue > 0 ? ($stats['productsThisMonth'] / $maxValue) * 100 : 0;
-                                $reviewsPercent = $maxValue > 0 ? ($stats['reviewsThisMonth'] / $maxValue) * 100 : 0;
-                                $likesPercent = $maxValue > 0 ? ($stats['likesThisMonth'] / $maxValue) * 100 : 0;
-                                $dislikesPercent = $maxValue > 0 ? ($stats['dislikesThisMonth'] / $maxValue) * 100 : 0;
-                            @endphp
-                            <div class="d-flex flex-column gap-3">
-                                <div class="d-flex align-items-center">
-                                    <span class="badge bg-primary me-2 p-2">
-                                        <i class="bi bi-circle-fill me-1"></i>
-                                    </span>
-                                    <div class="w-100">
-                                        <div class="d-flex justify-content-between">
-                                            <span>Produits</span>
-                                            <strong>{{ number_format($productsPercent, 1) }}%</strong>
-                                        </div>
-                                        <div class="progress mt-1" style="height: 6px;">
-                                            <div class="progress-bar bg-primary" style="width: {{ $productsPercent }}%"></div>
-                                        </div>
-                                        <small class="text-muted d-block mt-1">{{ $stats['productsThisMonth'] }} produits</small>
-                                    </div>
-                                </div>
-                                
-                                <div class="d-flex align-items-center">
-                                    <span class="badge bg-success me-2 p-2">
-                                        <i class="bi bi-circle-fill me-1"></i>
-                                    </span>
-                                    <div class="w-100">
-                                        <div class="d-flex justify-content-between">
-                                            <span>Avis</span>
-                                            <strong>{{ number_format($reviewsPercent, 1) }}%</strong>
-                                        </div>
-                                        <div class="progress mt-1" style="height: 6px;">
-                                            <div class="progress-bar bg-success" style="width: {{ $reviewsPercent }}%"></div>
-                                        </div>
-                                        <small class="text-muted d-block mt-1">{{ $stats['reviewsThisMonth'] }} avis</small>
-                                    </div>
-                                </div>
-                                
-                                <div class="d-flex align-items-center">
-                                    <span class="badge bg-warning me-2 p-2">
-                                        <i class="bi bi-circle-fill me-1"></i>
-                                    </span>
-                                    <div class="w-100">
-                                        <div class="d-flex justify-content-between">
-                                            <span>Likes</span>
-                                            <strong>{{ number_format($likesPercent, 1) }}%</strong>
-                                        </div>
-                                        <div class="progress mt-1" style="height: 6px;">
-                                            <div class="progress-bar bg-warning" style="width: {{ $likesPercent }}%"></div>
-                                        </div>
-                                        <small class="text-muted d-block mt-1">{{ $stats['likesThisMonth'] }} likes</small>
-                                    </div>
-                                </div>
-                                
-                                <div class="d-flex align-items-center">
-                                    <span class="badge bg-danger me-2 p-2">
-                                        <i class="bi bi-circle-fill me-1"></i>
-                                    </span>
-                                    <div class="w-100">
-                                        <div class="d-flex justify-content-between">
-                                            <span>Dislikes</span>
-                                            <strong>{{ number_format($dislikesPercent, 1) }}%</strong>
-                                        </div>
-                                        <div class="progress mt-1" style="height: 6px;">
-                                            <div class="progress-bar bg-danger" style="width: {{ $dislikesPercent }}%"></div>
-                                        </div>
-                                        <small class="text-muted d-block mt-1">{{ $stats['dislikesThisMonth'] }} dislikes</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+
+
+
+                    <!-- Section des barres à droite du graphique (nombres réels) -->
+<div class="col-md-4">
+    <div class="activity-summary">
+        <h6 class="fw-bold mb-4 text-center">Activité ce mois-ci</h6>
+        <div class="d-flex flex-column gap-4">
+            <div class="d-flex align-items-center">
+                <span class="badge bg-primary me-3 p-3 rounded-circle">
+                    <i class="bi bi-box-seam-fill fs-5"></i>
+                </span>
+                <div class="w-100">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">Produits ajoutés</span>
+                        <strong class="text-primary">{{ $stats['productsThisMonth'] }}</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary progress-bar-animated" role="progressbar" style="width: 0%" data-target="{{ $stats['productsThisMonth'] }}"></div>
                     </div>
                 </div>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <span class="badge bg-success me-3 p-3 rounded-circle">
+                    <i class="bi bi-chat-text-fill fs-5"></i>
+                </span>
+                <div class="w-100">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">Avis postés</span>
+                        <strong class="text-success">{{ $stats['reviewsThisMonth'] }}</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success progress-bar-animated" role="progressbar" style="width: 0%" data-target="{{ $stats['reviewsThisMonth'] }}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <span class="badge bg-warning me-3 p-3 rounded-circle">
+                    <i class="bi bi-hand-thumbs-up-fill fs-5"></i>
+                </span>
+                <div class="w-100">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">Likes</span>
+                        <strong class="text-warning">{{ $stats['likesThisMonth'] }}</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning progress-bar-animated" role="progressbar" style="width: 0%" data-target="{{ $stats['likesThisMonth'] }}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <span class="badge bg-danger me-3 p-3 rounded-circle">
+                    <i class="bi bi-hand-thumbs-down-fill fs-5"></i>
+                </span>
+                <div class="w-100">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="fw-medium">Dislikes</span>
+                        <strong class="text-danger">{{ $stats['dislikesThisMonth'] }}</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-danger progress-bar-animated" role="progressbar" style="width: 0%" data-target="{{ $stats['dislikesThisMonth'] }}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
                 <!--end::Row-->
             </div>
             <!-- ./card-body -->
@@ -194,6 +162,10 @@
     <!-- /.col -->
 </div>
 <!-- /.row -->
+
+
+
+
 
 <!-- Graphiques ou tableau récent -->
 <div class="row mt-4">
@@ -294,128 +266,153 @@
         </div>
         <!-- /.card -->
     </div>
+
+    <!-- NOUVELLE SECTION : COMMENTAIRES RÉCENTS -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Commentaires récents</h3>
+                <div class="card-tools">
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
+                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
+                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
+                    </button>
+                    <button type="button" class="btn btn-tool" data-lte-toggle="card-remove">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="px-2">
+                    @if($stats['recentReviews']->count() > 0)
+                        @foreach($stats['recentReviews'] as $review)
+                            <div class="d-flex border-top py-2 px-1 align-items-start">
+                                <div class="col-2 text-center">
+                                    <img src="{{ $review->user->avatar_url ?? asset('images/default-avatar.png') }}"
+                                         class="rounded-circle"
+                                         alt="{{ $review->user->name }}"
+                                         style="width: 40px; height: 40px; object-fit: cover;">
+                                    <small class="d-block text-muted mt-1">
+                                        {{ Str::limit($review->user->name, 10) }}
+                                    </small>
+                                </div>
+                                <div class="col-10">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <a href="{{ route('admin.products.reviews', $review->product_id) }}#review-{{ $review->id }}"
+                                               class="fw-bold text-dark"
+                                               style="text-decoration: none;">
+                                               {{ $review->product?->title }}
+
+                                            </a>
+                                            @if($review->parent_id)
+                                                <small class="text-primary ms-2">(réponse)</small>
+                                            @endif
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ $review->created_at->locale('fr')->diffForHumans() }}
+                                        </small>
+                                    </div>
+                                    <p class="mb-1 small text-muted">
+                                        "{{ Str::limit($review->comment, 120) }}"
+                                    </p>
+                                    <div class="small">
+                                        <i class="bi bi-hand-thumbs-up-fill text-primary me-1"></i>
+                                        {{ $review->reviewLikes()->where('type', true)->count() }}
+                                        <i class="bi bi-hand-thumbs-down-fill text-danger ms-3 me-1"></i>
+                                        {{ $review->reviewLikes()->where('type', false)->count() }}
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @else
+                        <div class="p-3 text-center">
+                            <p class="text-muted">Aucun commentaire récent.</p>
+                        </div>
+                    @endif
+                </div>
+            </div>
+            <div class="card-footer text-center">
+                <a href="{{ route('products.index') ?? '#' }}" class="uppercase" style="text-decoration: none;">
+                    Voir tous les commentaires
+                </a>
+            </div>
         </div>
     </div>
+</div>
+{{-- 
+        </div>
+    </div> --}}
 </div>
 
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Graphique Chart.js pour l'activité mensuelle (courbes)
+    // === GRAPHIQUE : Valeurs absolues (nombres réels) ===
     const monthlyActivityChart = document.getElementById('monthlyActivityChart');
     if (monthlyActivityChart) {
         const ctx = monthlyActivityChart.getContext('2d');
-        
-        // Récupérer les données mensuelles ou utiliser des données par défaut
+
         const monthlyData = @json($stats['monthlyData'] ?? null);
-        
-        // Si les données mensuelles n'existent pas, créer des données par défaut
-        let chartData;
-        if (monthlyData && monthlyData.labels && monthlyData.products) {
-            // Utiliser les données réelles
-            chartData = {
-                labels: monthlyData.labels,
-                products: monthlyData.products,
-                reviews: monthlyData.reviews,
-                likes: monthlyData.likes,
-                dislikes: monthlyData.dislikes
-            };
+
+        let chartData = {
+            labels: [],
+            products: [],
+            reviews: [],
+            likes: [],
+            dislikes: []
+        };
+
+        if (monthlyData && monthlyData.labels) {
+            chartData = monthlyData;
         } else {
-            // Créer des données par défaut pour les 6 derniers mois
-            const months = [];
-            const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
-            const currentYear = new Date().getFullYear().toString().slice(-2);
-            
-            for (let i = 5; i >= 0; i--) {
-                const date = new Date();
-                date.setMonth(date.getMonth() - i);
-                const monthName = monthNames[date.getMonth()];
-                months.push(`${monthName} '${currentYear}`);
-            }
-            
-            // Données par défaut basées sur les statistiques actuelles
+            // Fallback (au cas où)
+            const months = ['Jul 25', 'Août 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Déc 25'];
             chartData = {
                 labels: months,
-                products: [30, 45, 60, 75, 85, {{ $stats['productsThisMonth'] }}],
-                reviews: [40, 55, 65, 70, 80, {{ $stats['reviewsThisMonth'] }}],
-                likes: [50, 65, 75, 80, 85, {{ $stats['likesThisMonth'] }}],
-                dislikes: [20, 30, 35, 40, 45, {{ $stats['dislikesThisMonth'] }}]
+                products: [0, 0, 0, 0, 0, {{ $stats['productsThisMonth'] }}],
+                reviews: [0, 0, 0, 0, 0, {{ $stats['reviewsThisMonth'] }}],
+                likes: [0, 0, 0, 0, 0, {{ $stats['likesThisMonth'] }}],
+                dislikes: [0, 0, 0, 0, 0, {{ $stats['dislikesThisMonth'] }}]
             };
         }
-        
-        // Calculer les pourcentages par rapport au maximum de chaque mois
-        const calculatePercentages = (dataArray) => {
-            const maxValue = Math.max(...dataArray);
-            return maxValue > 0 ? dataArray.map(value => (value / maxValue) * 100) : dataArray.map(() => 0);
-        };
-        
-        // Préparation des données pour le graphique
-        const productsPercentages = calculatePercentages(chartData.products);
-        const reviewsPercentages = calculatePercentages(chartData.reviews);
-        const likesPercentages = calculatePercentages(chartData.likes);
-        const dislikesPercentages = calculatePercentages(chartData.dislikes);
-        
-        // Créer le graphique en courbes
+
         new Chart(ctx, {
             type: 'line',
             data: {
                 labels: chartData.labels,
                 datasets: [
                     {
-                        label: 'Produits ajoutés (%)',
-                        data: productsPercentages,
+                        label: 'Produits ajoutés',
+                        data: chartData.products,
                         borderColor: 'rgb(54, 162, 235)',
                         backgroundColor: 'rgba(54, 162, 235, 0.1)',
-                        borderWidth: 2,
                         tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: 'rgb(54, 162, 235)',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
+                        fill: true
                     },
                     {
-                        label: 'Avis postés (%)',
-                        data: reviewsPercentages,
+                        label: 'Avis postés',
+                        data: chartData.reviews,
                         borderColor: 'rgb(75, 192, 192)',
                         backgroundColor: 'rgba(75, 192, 192, 0.1)',
-                        borderWidth: 2,
                         tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: 'rgb(75, 192, 192)',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
+                        fill: true
                     },
                     {
-                        label: 'Likes donnés (%)',
-                        data: likesPercentages,
+                        label: 'Likes',
+                        data: chartData.likes,
                         borderColor: 'rgb(255, 159, 64)',
                         backgroundColor: 'rgba(255, 159, 64, 0.1)',
-                        borderWidth: 2,
                         tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: 'rgb(255, 159, 64)',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
+                        fill: true
                     },
                     {
-                        label: 'Dislikes donnés (%)',
-                        data: dislikesPercentages,
+                        label: 'Dislikes',
+                        data: chartData.dislikes,
                         borderColor: 'rgb(255, 99, 132)',
                         backgroundColor: 'rgba(255, 99, 132, 0.1)',
-                        borderWidth: 2,
                         tension: 0.4,
-                        fill: true,
-                        pointBackgroundColor: 'rgb(255, 99, 132)',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
+                        fill: true
                     }
                 ]
             },
@@ -423,133 +420,70 @@ document.addEventListener('DOMContentLoaded', function() {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: {
-                        display: true,
-                        position: 'top',
-                        labels: {
-                            padding: 20,
-                            usePointStyle: true,
-                            pointStyle: 'circle'
-                        }
-                    },
-                    title: {
-                        display: false
-                    },
+                    legend: { position: 'top' },
                     tooltip: {
                         mode: 'index',
                         intersect: false,
                         callbacks: {
-                            label: function(context) {
-                                let label = context.dataset.label || '';
-                                if (label) {
-                                    label += ': ';
-                                }
-                                label += context.parsed.y.toFixed(1) + '%';
-                                return label;
-                            }
+                            label: context => context.dataset.label + ': ' + context.parsed.y
                         }
                     }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        max: 100,
-                        title: {
-                            display: true,
-                            text: 'Pourcentage (%)'
-                        },
-                        ticks: {
-                            callback: function(value) {
-                                return value + '%';
-                            }
-                        }
-                    },
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Mois'
-                        },
-                        grid: {
-                            display: false
-                        }
-                    }
-                },
-                interaction: {
-                    intersect: false,
-                    mode: 'nearest'
-                },
-                elements: {
-                    line: {
-                        tension: 0.4
+                        ticks: { stepSize: 1 }
                     }
                 }
             }
         });
     }
-    
-    // Mettre à jour les pourcentages en haut à droite
-    function updatePercentageSummary() {
+
+    // === ANIMATION DES BARRES DE PROGRESSION À DROITE ===
+    const progressBars = document.querySelectorAll('.activity-summary .progress-bar');
+    progressBars.forEach(bar => {
+        const target = parseInt(bar.getAttribute('data-target')) || 0;
         const maxValue = Math.max(
             {{ $stats['productsThisMonth'] }},
             {{ $stats['reviewsThisMonth'] }},
             {{ $stats['likesThisMonth'] }},
             {{ $stats['dislikesThisMonth'] }}
         );
-        
+
+        let width = 0;
         if (maxValue > 0) {
-            const productsPercent = ({{ $stats['productsThisMonth'] }} / maxValue) * 100;
-            const reviewsPercent = ({{ $stats['reviewsThisMonth'] }} / maxValue) * 100;
-            const likesPercent = ({{ $stats['likesThisMonth'] }} / maxValue) * 100;
-            const dislikesPercent = ({{ $stats['dislikesThisMonth'] }} / maxValue) * 100;
-            
-            document.querySelectorAll('.percentage-summary .badge').forEach((badge, index) => {
-                const percentages = [productsPercent, reviewsPercent, likesPercent, dislikesPercent];
-                const labels = ['Products', 'Reviews', 'Likes', 'Dislikes'];
-                const percentText = percentages[index].toFixed(1);
-                badge.innerHTML = `<i class="bi bi-circle-fill me-1"></i>${labels[index]}: ${percentText}%`;
-            });
+            width = (target / maxValue) * 100;
         }
-    }
-    
-    // Animer les indicateurs de performance
-    const performanceBars = document.querySelectorAll('.progress-group .progress-bar');
-    performanceBars.forEach(bar => {
-        const originalWidth = bar.style.width;
+
+        // Animation fluide
         bar.style.width = '0%';
         setTimeout(() => {
-            bar.style.width = originalWidth;
-        }, 600);
+            bar.style.transition = 'width 1.2s ease-in-out';
+            bar.style.width = width + '%';
+        }, 300);
     });
-    
-    // Animation des compteurs dans les info-box
+
+    // === ANIMATION DES COMPTEURS INFO-BOX ===
     function animateCounter(element, targetValue) {
-        const duration = 1000; // durée en ms
-        const step = 20; // intervalle en ms
-        const increment = targetValue / (duration / step);
-        let currentValue = 0;
-        
+        let current = 0;
+        const increment = targetValue / 50; // 50 steps pour fluidité
         const timer = setInterval(() => {
-            currentValue += increment;
-            if (currentValue >= targetValue) {
+            current += increment;
+            if (current >= targetValue) {
                 element.textContent = targetValue.toLocaleString('fr-FR');
                 clearInterval(timer);
             } else {
-                element.textContent = Math.floor(currentValue).toLocaleString('fr-FR');
+                element.textContent = Math.floor(current).toLocaleString('fr-FR');
             }
-        }, step);
+        }, 30);
     }
-    
-    // Appliquer l'animation à tous les compteurs des info-box
+
     document.querySelectorAll('.info-box .info-box-number').forEach(counter => {
-        const text = counter.textContent.trim();
-        const targetValue = parseInt(text.replace(/\D/g, ''));
-        if (!isNaN(targetValue)) {
-            animateCounter(counter, targetValue);
+        const value = parseInt(counter.textContent.replace(/\D/g, ''));
+        if (!isNaN(value)) {
+            animateCounter(counter, value);
         }
     });
-    
-    // Initialiser les pourcentages
-    updatePercentageSummary();
 });
 </script>
 @endsection

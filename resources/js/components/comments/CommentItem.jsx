@@ -104,6 +104,14 @@ const CommentItem = ({
        <div className="d-flex justify-content-between align-items-center mb-1">
        <div>
         <strong className="text-dark me-2">{comment.user.name || 'Utilisateur'}</strong>
+        {/* Badge Admin si l'utilisateur est admin */}
+        {/* {(comment.is_admin_reply || (comment.user.role && (comment.user.role === 'admin' || comment.user.role  === 'super_admin'))
+    )&& (
+        <span className="badge bg-danger">Auteur(e)</span>
+    )} */}
+    {comment.user?.id === comment.product_owner_id && (
+    <span className="badge bg-danger">Auteur(e)</span>
+)}
         <small className="text-muted">{formatDate(comment.created_at)}</small>
       </div>
 
@@ -125,11 +133,29 @@ const CommentItem = ({
                             <i className="bi bi-pencil me-2"></i>Modifier
                         </button>
                     </li>
-                    <li>
+                    {/* <li>
                         <button className="dropdown-item text-danger" onClick={() => onDelete(comment.id)}>
                             <i className="bi bi-trash me-2"></i>Supprimer
                         </button>
-                    </li>
+                    </li> */}
+                     <li>
+        <button
+            className="dropdown-item text-danger"
+            disabled={comment.replies?.length > 0}
+            title={
+                comment.replies?.length > 0
+                    ? "Impossible de supprimer un commentaire ayant des réponses"
+                    : "Supprimer"
+            }
+            onClick={() => {
+                if (comment.replies?.length === 0) {
+                    onDelete(comment.id);
+                }
+            }}
+        >
+            <i className="bi bi-trash me-2"></i>Supprimer
+        </button>
+    </li>
                 </>
             ) : currentUser ? (
                 /* Sinon → Signaler */
@@ -161,7 +187,7 @@ const CommentItem = ({
             </li>
         )}
         {/* Actions admin : Masquer / Supprimer (visible seulement pour admin/superadmin) */}
-{currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin') && (
+{/* {currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin') && (
     <>
         <li><hr className="dropdown-divider" /></li>
         <li>
@@ -181,6 +207,29 @@ const CommentItem = ({
             </button>
         </li>
     </>
+)} */}
+{comment.can_admin_moderate && (
+    <>
+        <li><hr className="dropdown-divider" /></li>
+        <li>
+            <button 
+                className="dropdown-item text-warning" 
+                onClick={() => onHide(comment.id)}
+            >
+                <i className="bi bi-eye-slash me-2"></i>
+                Masquer
+            </button>
+        </li>
+        <li>
+            <button 
+                className="dropdown-item text-danger" 
+                onClick={() => onAdminDelete(comment.id)}
+            >
+                <i className="bi bi-trash me-2"></i>
+                Supprimer
+            </button>
+        </li>
+    </>
 )}
         </ul>
     </div>
@@ -196,11 +245,13 @@ const CommentItem = ({
                                 rows="3"
                             />
                             <div className="mt-2 d-flex gap-2">
-                                <button className="btn btn-sm btn-primary" onClick={() => onSaveEdit(comment.id, editContent)}>
-                                    Enregistrer
-                                </button>
+                                
                                 <button className="btn btn-sm btn-secondary" onClick={onCancelEdit}>
                                     Annuler
+                                </button>
+
+                                <button className="btn btn-sm btn-primary" onClick={() => onSaveEdit(comment.id, editContent)}>
+                                    Enregistrer
                                 </button>
                             </div>
                         </div>
@@ -225,7 +276,7 @@ const CommentItem = ({
 
                        {/* Like */}
              <button
-    className={`p-0 border-0 bg-transparent ${comment.is_liked_by_user ? 'text-black' : 'text-muted'}`}
+    className={`p-0 border-0 bg-transparent ${comment.is_liked_by_user ? 'text-primary' : 'text-muted'}`}
     style={{ fontSize: '0.9rem' }}
     onClick={() => onVote(comment.id, 'like')}
     title={comment.is_liked_by_user ? "Retirer le like" : "J'aime"}
@@ -236,7 +287,7 @@ const CommentItem = ({
 
 {/* Dislike */}
 <button
-    className={`p-0 border-0 bg-transparent ${comment.is_disliked_by_user ? 'text-black' : 'text-muted'}`}
+    className={`p-0 border-0 bg-transparent ${comment.is_disliked_by_user ? 'text-danger' : 'text-muted'}`}
     style={{ fontSize: '0.9rem' }}
     onClick={() => onVote(comment.id, 'dislike')}
     title={comment.is_disliked_by_user ? "Retirer le dislike" : "Je n'aime pas"}

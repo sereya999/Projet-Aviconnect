@@ -31,49 +31,54 @@
                         Médias associés 
                         <span class="text-muted">({{ $product->media->count() }})</span>
                     </h5>
-                    @if($product->media->count() > 0)
-                        <div class="row g-3 mb-4">
-                            @foreach($product->media as $media)
-                                <div class="col-md-3 col-sm-6">
-                                    <div class="card border-0 shadow-sm">
-                                        @if(in_array($media->file_type, ['image/jpeg', 'image/png', 'image/gif']))
-                                            <img src="{{ asset($media->file_path) }}" 
-                                                 class="card-img-top" 
-                                                 alt="{{ $media->file_name }}"
-                                                 style="height: 200px; object-fit: cover;">
-                                        @elseif($media->file_type == 'video/mp4')
-                                            <div class="card-img-top bg-dark position-relative d-flex align-items-center justify-content-center" 
-                                                 style="height: 200px;">
-                                                <video controls class="w-100 h-100" style="object-fit: cover;">
-                                                    <source src="{{ asset($media->file_path) }}" type="video/mp4">
-                                                </video>
-                                                <div class="position-absolute top-50 start-50 translate-middle">
-                                                    <i class="bi bi-play-circle-fill text-white fs-1"></i>
-                                                </div>
-                                            </div>
-                                        @elseif($media->file_type == 'audio/mpeg')
-                                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
-                                                 style="height: 200px;">
-                                                <audio controls class="w-75">
-                                                    <source src="{{ asset($media->file_path) }}" type="audio/mpeg">
-                                                </audio>
-                                            </div>
-                                        @else
-                                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
-                                                 style="height: 200px;">
-                                                <i class="bi bi-file-earmark fs-1 text-secondary"></i>
-                                                <small class="text-muted">Fichier</small>
-                                            </div>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="alert alert-info mb-4">
-                            <i class="bi bi-info-circle"></i> Aucun média associé à ce produit.
-                        </div>
-                    @endif
+                    <!-- Galerie de tous les médias -->
+@if($product->media->count() > 0)
+    <div class="row g-3 mb-4">
+        @foreach($product->media as $media)
+            <div class="col-md-4 col-sm-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="position-relative bg-light" style="height: 200px;">
+                        @if(in_array($media->file_type, ['image/jpeg', 'image/png', 'image/gif']))
+                            <img src="{{ asset($media->file_path) }}"
+                                 class="position-absolute top-50 start-50 translate-middle"
+                                 alt="{{ $media->file_name }}"
+                                 style="max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 0.375rem;">
+                        @elseif($media->file_type == 'video/mp4')
+                            <div class="position-absolute top-50 start-50 translate-middle text-center text-white">
+                                <i class="bi bi-play-circle-fill fs-1"></i>
+                                <p class="mt-2 mb-0 small">Vidéo</p>
+                            </div>
+                            <!-- Optionnel : mini aperçu vidéo si tu veux -->
+                            <!-- <video class="position-absolute top-50 start-50 translate-middle" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                <source src="{{ asset($media->file_path) }}" type="video/mp4">
+                            </video> -->
+                        @elseif($media->file_type == 'audio/mpeg')
+                            <div class="position-absolute top-50 start-50 translate-middle text-center text-secondary">
+                                <i class="bi bi-music-note-beamed fs-1"></i>
+                                <p class="mt-2 mb-0 small">Audio</p>
+                                <audio controls class="mt-3" style="width: 180px;">
+                                    <source src="{{ asset($media->file_path) }}" type="audio/mpeg">
+                                </audio>
+                            </div>
+                        @endif
+                    </div>
+                    {{-- <div class="card-body py-2 text-center">
+                        <small class="text-muted">{{ $media->file_name }}</small>
+                    </div> --}}
+                </div>
+            </div>
+        @endforeach
+    </div>
+@else
+    <div class="alert alert-info text-center">
+        <i class="bi bi-image fs-4"></i><br>
+        Aucun média associé à ce produit.
+    </div>
+@endif
+
+
+
+
 
                     <hr>
 
@@ -133,32 +138,48 @@
                             </div>
                         </div>
 
-                        <!-- Colonne droite : Statistiques d'engagement -->
-                        <div class="col-md-4">
-                            <h5>Retours des utilisateurs</h5>
-                            <div class="card bg-light">
-                                <div class="card-body text-center">
-                                    <div class="d-flex justify-content-around">
-                                        <div>
-                                            <i class="bi bi-hand-thumbs-up-fill text-primary fs-3"></i>
-                                            <p class="mb-0 fw-bold">{{ $product->likes_count ?? 0 }}</p>
-                                            <small class="text-muted">Likes</small>
-                                        </div>
-                                        <div>
-                                            <i class="bi bi-hand-thumbs-down-fill text-danger fs-3"></i>
-                                            <p class="mb-0 fw-bold">{{ $product->dislikes_count ?? 0 }}</p>
-                                            <small class="text-muted">Dislikes</small>
-                                        </div>
-                                        <div>
-                                            <i class="bi bi-chat-dots-fill text-primary fs-3"></i>
-                                            <p class="mb-0 fw-bold">{{ $product->reviews->count() }}</p>
-                                            <small class="text-muted">Avis</small>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                        
+
+                        <!-- Colonne droite : Retours des utilisateurs (sur une ligne) -->
+<div class="col-md-4">
+    <h5 class="mb-3">Retours des utilisateurs</h5>
+    <div class="card bg-light border-0 shadow-sm">
+        <div class="card-body">
+            <!-- Une seule ligne avec flex -->
+            <div class="d-flex justify-content-between align-items-center text-center flex-wrap gap-3">
+                <!-- Vues -->
+                <div class="flex-fill">
+                    <i class="bi bi-eye-fill text-info fs-3 mb-2 d-block"></i>
+                    <p class="mb-0 fw-bold fs-4">{{ number_format($product->views_count ?? 0) }}</p>
+                    <small class="text-muted">Vues</small>
+                </div>
+
+                <!-- Likes -->
+                <div class="flex-fill">
+                    <i class="bi bi-hand-thumbs-up-fill text-primary fs-3 mb-2 d-block"></i>
+                    <p class="mb-0 fw-bold fs-4">{{ $product->likes_count ?? 0 }}</p>
+                    <small class="text-muted">Likes</small>
+                </div>
+
+                <!-- Dislikes -->
+                <div class="flex-fill">
+                    <i class="bi bi-hand-thumbs-down-fill text-danger fs-3 mb-2 d-block"></i>
+                    <p class="mb-0 fw-bold fs-4">{{ $product->dislikes_count ?? 0 }}</p>
+                    <small class="text-muted">Dislikes</small>
+                </div>
+
+                <!-- Commentaires -->
+                <div class="flex-fill">
+                    <i class="bi bi-chat-dots-fill text-muted fs-3 mb-2 d-block"></i>
+                    <p class="mb-0 fw-bold fs-4">{{ $product->total_comments_count ?? $product->reviews->count() }}</p>
+                    <small class="text-muted">Avis</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 
 
                     <hr>
@@ -169,7 +190,7 @@
                             <h5 class="mb-0">
                                 Avis des utilisateurs 
                                 <span class="badge bg-primary ms-2">
-                                    {{ $product->reviews->count() }}
+                                    {{ $product->total_comments_count ?? $product->reviews->count() }}
                                 </span>
                             </h5>
                         </div>

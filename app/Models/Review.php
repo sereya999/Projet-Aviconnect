@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Review extends Model
 {
     use HasFactory;
@@ -15,7 +15,8 @@ class Review extends Model
          'created_at',
          'parent_id',
           'is_hidden',
-         'is_admin_reply'
+          'hidden_at',
+        'hidden_by',
     ];
 
      protected $casts = [
@@ -23,6 +24,11 @@ class Review extends Model
         'is_admin_reply' => 'boolean'
     ];
 
+    // Relation avec la personne qui a masqué le commentaire
+    public function hiddenBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'hidden_by');
+    }
     public function product(){
         return $this->belongsTo(Product::class);
     }

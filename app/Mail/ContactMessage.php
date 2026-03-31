@@ -23,7 +23,7 @@ class ContactMessage extends Mailable
     {
         return new Envelope(
             from: 'dagohmeranda@gmail.com',
-            subject: 'Nouveau message de contact - ProductReview',
+            subject: 'Nouveau message de contact - AvisConnect',
             replyTo: $this->data['email'], // L'utilisateur reçoit la réponse s'il répond à l'email
         );
     }
@@ -31,7 +31,7 @@ class ContactMessage extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.contact',
+            view: 'emails.contact',
             with: ['data' => $this->data]
         );
     }

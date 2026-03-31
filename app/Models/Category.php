@@ -12,9 +12,13 @@ class Category extends Model
 
     protected $fillable = [
         'nom_categorie',
+        'user_id',
     ];
 
 
+    public function user(){
+        return $this->belongsTo(User::class, 'user_id');
+    }
      // Relation avec les produits
     public function products()
     {

@@ -1,19 +1,19 @@
 @extends('layouts.front')
 
-@section('title', 'Contact - ProductReview')
+@section('title', 'Contact - AvisConnect')
 
 @section('content')
 <!-- Hero Section Contact -->
-<section class="py-5" style="background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); min-height: 100vh; display: flex; align-items: center;">
+<section class="py-5" style="min-height: 100vh; display: flex; align-items: center;">
     <div class="container">
         <div class="row align-items-center g-5">
             <!-- Partie gauche : Titre + Infos contact -->
             <div class="col-lg-5">
                 <h1 class="display-4 fw-bold mb-4 text-primary">Contactez-Nous</h1>
-                <!-- <p class="lead text-dark opacity-85 mb-5">
-                    Une question ? Une suggestion ? Un problème technique ?<br>
-                    L’équipe ProductReview est là pour vous aider.
-                </p> -->
+                <p class="lead text-dark opacity-85 mb-5">
+                    Une question ? Une suggestion ?<br>
+                    Nous sommes à l'écoute !
+                </p> 
 
                 <!-- <div class="mb-4">
                     <p class="mb-2 text-dark">
@@ -99,7 +99,9 @@
                                     <input type="tel" name="phone" id="phone" 
                                            class="form-control rounded-3" 
                                            value="{{ old('phone') }}" 
-                                           placeholder="Numéro de téléphone">
+                                           placeholder="Numéro de téléphone"
+                                           maxlength="8"
+                                           >
                                 </div>
                             </div>
 

@@ -36,8 +36,8 @@ const CommentList = ({
         <div className={`comment-list ${depth > 0 ? 'nested' : ''}`}>
             {comments.map(comment => (
                 <CommentItem
-                    // key={comment.id}
-                    key={`${comment.id}-${comment.likes_count}-${comment.dislikes_count}`}
+                    key={comment.id}
+                    // key={`${comment.id}-${comment.likes_count}-${comment.dislikes_count}`}
                     comment={comment}
                     depth={depth}
                     onReply={onReply}

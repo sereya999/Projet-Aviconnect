@@ -26,7 +26,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/dashboard';
+    protected $redirectTo = '/admin/dashboard';
 
     /**
      * Create a new controller instance.
@@ -40,18 +40,33 @@ class LoginController extends Controller
     }
 
 
-    
-
 protected function authenticated(Request $request, $user)
 {
-    // Rediriger vers la page stockée ou dashboard par défaut
-    if ($request->session()->has('redirect_after_login')) {
-        $redirectUrl = $request->session()->get('redirect_after_login');
-        $request->session()->forget('redirect_after_login');
-        return redirect($redirectUrl);
+    // Si l'utilisateur n'a pas vérifié son email → redirige vers /email/verify
+    if (!$user->hasVerifiedEmail()) {
+        auth()->logout(); // Déconnexion pour sécurité
+        return redirect('/email/verify')
+            ->with('status', 'Veuillez vérifier votre adresse email avant de vous connecter.');
     }
-    
-    return redirect()->intended($this->redirectPath());
+
+    // 1. On regarde d'abord s'il y a une URL "intended" (page précédente)
+        if ($request->session()->has('url.intended')) {
+            $intended = $request->session()->pull('url.intended');
+
+            // Sécurité : on vérifie que c'est une URL interne
+            if (filter_var($intended, FILTER_VALIDATE_URL) &&
+                parse_url($intended, PHP_URL_HOST) === parse_url(url('/'), PHP_URL_HOST)) {
+                return redirect($intended);
+            }
+        }
+
+    // Si tout est bon → redirection selon le rôle
+    if ($user->isSuperAdmin() || $user->isAdmin()) {
+        return redirect()->route('dashboard'); // ou 'admin.dashboard' si tu as un nom différent
+    }
+
+    // Utilisateur normal → même dashboard ou page publique
+    return redirect()->route('dashboard');
 }
 
 // Ou dans la méthode showLoginForm

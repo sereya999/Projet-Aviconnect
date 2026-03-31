@@ -22,4 +22,16 @@ class ReviewLike extends Model
     public function user(){
         return $this->belongsTo(User::class);
     }
+
+    // Scope pour les likes
+    public function scopeLikes($query)
+    {
+        return $query->where('type', true);
+    }
+
+    // Scope pour les dislikes
+    public function scopeDislikes($query)
+    {
+        return $query->where('type', false);
+    }
 }

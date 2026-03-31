@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Support\Facades\Auth;
+
 class Admin
 {
     /**
@@ -15,9 +15,19 @@ class Admin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->check() && auth()->user()->isAdmin()) {
-        return $next($request);
-    }
-    return redirect('/dashboard')->with('error', 'Accès réservé aux administrateurs.');
+        // Vérifie si l'utilisateur est connecté
+        if (!auth()->check()) {
+            return redirect('/login')->with('error', 'Vous devez être connecté.');
+        }
+
+        $user = auth()->user();
+
+        // Autorise l'accès si l'utilisateur est admin OU superadmin
+        if ($user->isAdmin() || $user->isSuperAdmin()) {
+            return $next($request);
+        }
+
+        // Sinon : accès refusé
+        return redirect('/dashboard')->with('error', 'Accès réservé aux administrateurs.');
     }
 }

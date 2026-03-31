@@ -24,11 +24,11 @@ class VerifyEmailNotification extends VerifyEmailBase
         $expirationMinutes = config('auth.verification.expire', 60);
 
         return (new MailMessage)
-            ->subject('Vérifiez votre adresse email - ProductReview')
-            ->markdown('vendor.notifications.email', [
+            ->subject('Vérifiez votre adresse email - AvisConnect')
+            ->markdown('vendor.notifications.verification.email', [
                 'url' => $verificationUrl,           // ← Important : on passe bien la variable
                 'user' => $notifiable,
                 'expirationMinutes' => $expirationMinutes,
             ]);
     }
-}
+};

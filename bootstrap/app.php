@@ -18,7 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'active.user' => CheckUserActive::class,
             'check.user.active' => \App\Http\Middleware\CheckUserActive::class,
             'admin' => \App\Http\Middleware\Admin::class,
-            'force.json' => \App\Http\Middleware\ForceJsonResponse::class
+            'force.json' => \App\Http\Middleware\ForceJsonResponse::class,
+            'user.or.superadmin' => \App\Http\Middleware\CheckUserOrSuperAdmin::class,
+            'superadmin' => \App\Http\Middleware\SuperAdmin::class,
+            'verified.email' => \App\Http\Middleware\EnsureEmailIsVerified::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

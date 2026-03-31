@@ -15,15 +15,35 @@ class Product extends Model
         'is_useful',
         'date_ajout',
         'updated_date',
-        'user_id'
+        'user_id',
+        'status',
+        'approved_by',
+        'approved_at',
+        'rejection_reason'
     ];
 
     protected $casts = [
         'is_useful' => 'boolean',
         'date_ajout' => 'datetime',
         'updated_date' => 'datetime',
+        'status' => 'string',
     ];
 
+    public function user(){
+        return $this->belongsTo(User::class, 'user_id');
+    }
+    // Optionnel: si tu veux accéder à l'entreprise via l'utilisateur 
+    public function company(){
+        return $this->hasOneThrough(
+
+            Company::class,
+            User::class,
+            'id', // clé étrangère sur la table users
+            'user_id', // clé étrangère sur la table companies
+            'user_id', // clé locale sur la table products
+            'id'  // clé locale sur la table users
+        );
+    }
         // Relation avec la catégorie (one-to-many)
     public function category(){
         return $this->belongsTo(Category::class, 'category_id', 'id_categorie');
@@ -60,13 +80,58 @@ class Product extends Model
 
     //compter le nombre de likes
     public function likesCount(){
-        return $this->likes()->where('type', 'like')->count();
+        // return $this->likes()->where('type', 'like')->count();
+        return $this->likes_count ?? $this->likes()->where('type', 'like')->count();
     }
 
     //compter le nombre de dislikes
     public function dislikesCount(){
-        return $this->likes()->where('type', 'dislike')->count();
+        // return $this->likes()->where('type', 'dislike')->count();
+        return $this->dislikes_count ?? $this->likes()->where('type', 'dislike')->count();
     }
 
-    
+    public function getTotalCommentsCountAttribute(): int
+{
+    // return \DB::table('reviews')
+    //     ->where('product_id', $this->id)
+    //     ->count();
+    return $this->reviews_count ?? \DB::table('reviews')
+            ->where('product_id', $this->id)
+            ->count();
+}
+
+public function isPending(): bool
+{
+    return $this->status === 'pending';
+}
+public function isApproved(): bool
+{
+    return $this->status === 'approved';
+}
+
+public function approvedBy()
+{
+    return $this->belongsTo(User::class, 'approved_by');
+}
+
+public function isRejected(): bool
+{
+    return $this->status === 'rejected';
+}
+
+public function approver() 
+{
+    return $this->belongsTo(User::class, 'approved_by');
+}
+
+// scope
+public function scopePending($query)
+{
+    return $query->where('status', 'pending');
+}
+
+public function scopeApproved($query)
+{
+    return $query->where('status', 'approved');
+}
 }

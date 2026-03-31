@@ -7,80 +7,57 @@ use App\Models\User;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Http\Request;
 
 class RegisterController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Register Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles the registration of new users as well as their
-    | validation and creation. By default this controller uses a trait to
-    | provide this functionality without requiring any additional code.
-    |
-    */
-
     use RegistersUsers;
 
-    /**
-     * Where to redirect users after registration.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/dashboard';
+    protected $redirectTo = '/email/verify';
 
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         // $this->middleware('guest');
     }
 
-    /**
-     * Get a validator for an incoming registration request.
-     *
-     * @param  array  $data
-     * @return \Illuminate\Contracts\Validation\Validator
-     */
     protected function validator(array $data)
     {
         return Validator::make($data, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-             'terms' => ['required', 'accepted'],
+            'terms' => ['required', 'accepted'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
     }
 
-    /**
-     * Create a new user instance after a valid registration.
-     *
-     * @param  array  $data
-     * @return \App\Models\User
-     */
     protected function create(array $data)
     {
         return User::create([
+            
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'role' => 'user', // Rôle par défaut
+            'role' => 'user',
             'is_active' => true,
-            'email_verified_at' => now(), // Email vérifié automatiquement
-
         ]);
     }
-    
-      protected function registered($request, $user)
-    {
-     
-     return redirect()->route('login')
-            ->with('success', 'Inscription réussie ! Vous pouvez maintenant vous connecter.');
-    
 
+    // IMPORTANT : Ne PAS déconnecter l'utilisateur ici
+    protected function registered(Request $request, $user)
+    {
+        // L'utilisateur reste connecté, mais on l'envoie directement sur la page de vérification
+        $user->sendEmailVerificationNotification();
+
+        // Récupération de l'URL de retour
+    $returnUrl = $request->query('return_url');
+
+    if ($returnUrl && filter_var($returnUrl, FILTER_VALIDATE_URL)) {
+        return redirect($returnUrl)
+            ->with('status', 'Inscription réussie ! Vérifiez votre email pour activer votre compte.');
+    }
+
+    // sinon, redirection vers la page de vérification
+        return redirect('/email/verify')
+            ->with('status', 'Inscription réussie ! Veuillez vérifier votre adresse email pour continuer.');
     }
 }

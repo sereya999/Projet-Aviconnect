@@ -4,7 +4,21 @@
     <meta charset="utf-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Dashboard - ProductReview')</title>
+
+    <!-- Métadonnées nécessaires pour le système de commentaires React -->
+    <meta name="user-name" content="{{ auth()->user()?->name ?? 'Admin' }}">
+    <meta name="user-avatar" content="{{ auth()->user()?->avatar ? Storage::url(auth()->user()->avatar) : asset('images/default-avatar.png') }}">
+    
+    @auth
+        <meta name="user-id" content="{{ auth()->id() }}">
+    @endauth
+
+<!-- Ces métas seront définies dynamiquement dans la vue si un produit est présent -->
+    @stack('meta')
+
+
+
+    <title>@yield('title', 'Dashboard - AvisConnect')</title>
     
     <!-- AdminLTE CSS -->
     <link rel="stylesheet" href="{{ asset('css/adminlte.min.css') }}">
@@ -15,6 +29,10 @@
 
     <!-- Chart.js CSS (optionnel, pour certains plugins) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.min.css">
+
+     @viteReactRefresh
+    @vite(['resources/js/comments.jsx'])
+
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
     <!--begin::App Wrapper-->

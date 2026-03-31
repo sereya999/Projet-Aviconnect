@@ -25,5 +25,11 @@ class ResetPasswordController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/home';
+    protected $redirectTo = '/login';
+
+    // Ou mieux, personnalise la méthode :
+protected function redirectTo()
+{
+    return route('login') . '?password_reset=true';
+}
 }

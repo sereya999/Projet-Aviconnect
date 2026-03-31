@@ -13,18 +13,30 @@ class CheckUserOrSuperAdmin
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-   public function handle(Request $request, Closure $next)
-    {
-        $user = auth()->user();
+//    public function handle(Request $request, Closure $next)
+//     {
+//         $user = auth()->user();
 
-        if(!$user) {
-            abort(403);
-        }
-        if ($user && ($user->role === 'user' || $user->role === 'super_admin')) {
-            return $next($request);
-        }
+//         if(!$user) {
+//             abort(403);
+//         }
+//         if ($user && ($user->role === 'user' || $user->role === 'super_admin')) {
+//             return $next($request);
+//         }
 
-        abort(403, 'Accès non autorisé.');
+//         abort(403, 'Accès non autorisé.');
+//     }
+// app/Http/Middleware/UserOrSuperadmin.php
+
+public function handle(Request $request, Closure $next)
+{
+    $user = auth()->user();
+
+    if (in_array($user->role, ['user', 'admin', 'super_admin'])) {
+        return $next($request);
     }
+
+    abort(403, 'Accès non autorisé.');
+}
 
 }

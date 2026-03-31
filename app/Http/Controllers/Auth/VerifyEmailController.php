@@ -35,6 +35,6 @@ class VerifyEmailController extends Controller
         // Redirection vers login avec message de succès
         return redirect()
             ->route('login')
-            ->with('verified', true);
+            ->with('verified', 'Votre email a été vérifié avec succès ! Vous pouvez maintenant vous connecter.');
     }
 }

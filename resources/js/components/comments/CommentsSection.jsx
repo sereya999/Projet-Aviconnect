@@ -2,6 +2,7 @@
 import  { useState, useEffect } from 'react';
 import CommentList from './CommentList';
 import ReplyForm from './ReplyForm';
+import AuthRequiredModal from './AuthRequireModal';
 import axios from 'axios';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -15,12 +16,67 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
     const [showReplyFormFor, setShowReplyFormFor] = useState(null);
     const [editingId, setEditingId] = useState(null);
     const [editContent, setEditContent] = useState('');
+    const [replyContents, setReplyContents] = useState({}); // Pour conserver le texte des réponses
+    const [showAuthModal, setShowAuthModal] = useState(false);
+    const [authMessage, setAuthMessage] = useState("Connectez-vous pour commenter");
+
+    // Clé unique par produit pour le stockage local
+    const storageKey = `pending_comment_${productId}`;
 
     // Configuration axios avec CSRF token
     useEffect(() => {
         axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
         axios.defaults.headers.common['X-CSRF-TOKEN'] = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        axios.defaults.headers.common['Accept'] = 'application/json';
+        
     }, []);
+
+    // === FONCTIONS TOAST PERSONNALISÉES ===
+    const showSuccessToast = (message) => {
+        toast.success(message, { position: "top-center" });
+    };
+
+    const showErrorToast = (message) => {
+        toast.error(message, { position: "top-center" });
+    };
+
+    const showConfirmToast = (title, message, onConfirm, onCancel = () => {}) => {
+        toast.warn(
+            <div className="p-3 text-center">
+                <p className="fw-bold mb-3">{title}</p>
+                <p className="mb-4">{message}</p>
+                <div className="d-flex gap-2 justify-content-center">
+                    <button
+                        className="btn btn-sm btn-secondary"
+                        onClick={() => {
+                            toast.dismiss();
+                            onCancel();
+                        }}
+                    >
+                        Annuler
+                    </button>
+                    <button
+                        className="btn btn-sm btn-danger"
+                        onClick={() => {
+                            toast.dismiss();
+                            onConfirm();
+                        }}
+                    >
+                        Confirmer
+                    </button>
+                </div>
+            </div>,
+            {
+                autoClose: false,
+                closeButton: false,
+                closeOnClick: false,
+                draggable: false,
+                position: "top-center",
+            }
+        );
+    };
+
 
     // Fonction utilitaire pour mettre à jour récursivement les commentaires
     const updateCommentInTree = (comments, commentId, updateFn) => {
@@ -39,10 +95,74 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
     };
 
     // Ajouter un nouveau commentaire (sans parent_id)
-    const handleAddComment = async (e) => {
+//     const handleAddComment = async (e) => {
+//         e.preventDefault();
+//         if (!newComment.trim()) return;
+// if (!currentUser) {
+//             setAuthMessage("Connectez-vous pour ajouter votre commentaire");
+//             setShowAuthModal(true);
+//             // Option : sauvegarder le texte pour le restaurer après login
+//             localStorage.setItem(`pending_comment_${productId}`, newComment);
+//             return;
+//         }
+
+//         setLoading(true);
+//         setError(null);
+
+//         try {
+//             const response = await axios.post(`/products/${productId}/reviews`, {
+//                 comment: newComment,
+//                 parent_id: null
+//             });
+
+//             const newCommentData = {
+//                 ...response.data.review,
+//                 is_liked_by_user: false,
+//                 is_disliked_by_user: false,
+//                 likes_count: 0,
+//                 dislikes_count: 0,
+//                 replies: []
+//             };
+
+//             setComments(prev => [newCommentData, ...prev]);
+//             setNewComment('');
+//             showSuccessToast('Commentaire ajouté !');
+//             // Mettre à jour le compteur de commentaires
+//             const countElement = document.querySelector('.comment-count');
+//             if (countElement) {
+//                 const currentCount = parseInt(countElement.textContent) || 0;
+//                 countElement.textContent = currentCount + 1;
+//             }
+
+//         }catch (err) {
+//     const message = err.response?.data?.message 
+//         || err.response?.data 
+//         || err.message 
+//         || 'Erreur inconnue';
+
+//     setError(message);
+//     console.error('Détails erreur:', err.response?.data);
+//     showErrorToast(message);
+// } finally {
+//         // TOUJOURS réactiver le formulaire, même en cas d'erreur
+//         setLoading(false);
+//     }
+        
+//     };
+
+const handleAddComment = async (e) => {
         e.preventDefault();
         if (!newComment.trim()) return;
 
+        // Utilisateur non connecté → on sauvegarde et on montre le modal
+        if (!currentUser) {
+            localStorage.setItem(storageKey, newComment);
+            setAuthMessage("Connectez-vous pour publier votre commentaire");
+            setShowAuthModal(true);
+            return;
+        }
+
+        // Utilisateur connecté → on publie normalement
         setLoading(true);
         setError(null);
 
@@ -51,6 +171,9 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
                 comment: newComment,
                 parent_id: null
             });
+
+            // Succès → on nettoie le localStorage
+            localStorage.removeItem(storageKey);
 
             const newCommentData = {
                 ...response.data.review,
@@ -62,18 +185,19 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
             };
 
             setComments(prev => [newCommentData, ...prev]);
-            setNewComment('');
+            setNewComment(''); // on vide le champ
+            showSuccessToast('Commentaire publié !');
 
-            // Mettre à jour le compteur de commentaires
+            // Mise à jour compteur
             const countElement = document.querySelector('.comment-count');
             if (countElement) {
                 const currentCount = parseInt(countElement.textContent) || 0;
                 countElement.textContent = currentCount + 1;
             }
-
         } catch (err) {
-            setError(err.response?.data?.message || 'Erreur lors de l\'ajout du commentaire');
-            console.error('Erreur:', err);
+            const message = err.response?.data?.message || 'Erreur lors de la publication';
+            showErrorToast(message);
+            setError(message);
         } finally {
             setLoading(false);
         }
@@ -81,6 +205,14 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
 
     // Ajouter une réponse à un commentaire
     const handleAddReply = async (parentId, content) => {
+        if (!currentUser) {
+            setAuthMessage("Connectez-vous pour répondre à ce commentaire");
+            setShowAuthModal(true);
+            // Sauvegarde du contenu de la réponse
+            setReplyContents(prev => ({ ...prev, [parentId]: content }));
+            localStorage.setItem(`pending_reply_${parentId}`, content);
+            return;
+        }
         try {
             const response = await axios.post(`/products/${productId}/reviews`, {
                 comment: content,
@@ -116,7 +248,7 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
 
             setComments(addReplyToComment(comments));
             setShowReplyFormFor(null);
-
+            showSuccessToast('Réponse ajoutée !');
             // Mettre à jour le compteur
             const countElement = document.querySelector('.comment-count');
             if (countElement) {
@@ -124,10 +256,23 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
                 countElement.textContent = currentCount + 1;
             }
 
-        } catch (err) {
-            console.error('Erreur lors de l\'ajout de la réponse:', err);
-            setError('Erreur lors de l\'ajout de la réponse');
-        }
+        }catch (err) {
+    console.error('Erreur lors de l\'ajout de la réponse:', err);
+    
+    let message = 'Erreur lors de l\'ajout de la réponse';
+    
+    if (err.response?.data?.message) {
+        message = err.response.data.message;
+    } else if (err.response?.data?.errors) {
+        // Erreurs de validation Laravel
+        message = Object.values(err.response.data.errors).flat().join(' ');
+    } else if (err.message) {
+        message = err.message;
+    }
+
+    showErrorToast(message);
+    setError(message);
+}
     };
 
     // Modifier un commentaire
@@ -143,12 +288,12 @@ const CommentsSection = ({ productId, initialComments = [], currentUser = null }
 
         setEditingId(null);
         setEditContent('');
-        toast.success('Commentaire modifié avec succès.');
+        showSuccessToast('Commentaire modifié avec succès.');
 
     } catch (err) {
         console.error('Erreur lors de la modification:', err);
         const message = err.response?.data?.message || 'Erreur lors de la modification';
-        toast.error(message);
+        showErrorToast(message);
         setError(message);
     }
 };
@@ -200,12 +345,12 @@ const handleDeleteComment = async (commentId) => {
                                 countElement.textContent = Math.max(0, currentCount - 1);
                             }
 
-                            toast.success('Commentaire supprimé avec succès.');
+                            showSuccessToast('Commentaire supprimé avec succès.');
 
                         } catch (err) {
                             console.error('Erreur lors de la suppression:', err);
-                            const message = err.response?.data?.message || 'Erreur lors de la suppression';
-                            toast.error(message);
+                            const message = err.response?.data?.message || 'Impossible de supprimer ce commentaire';
+                            showErrorToast(message);
                         }
                     }}
                 >
@@ -274,10 +419,10 @@ const handleReport = (commentId) => {
                                 reason: selectedReason,
                                 details: additionalComment
                             });
-                            toast.success('Commentaire signalé avec succès. Merci !');
+                            showSuccessToast('Commentaire signalé avec succès. Merci !');
                         } catch (err) {
                             const msg = err.response?.data?.message || 'Erreur lors du signalement';
-                            toast.error(msg);
+                            showErrorToast(msg);
                         }
                     }}
                 >
@@ -304,15 +449,22 @@ const handleReport = (commentId) => {
 
     try {
         const response = await axios.post(`/reviews/${commentId}/vote`, {
-            type: type // 'like' ou 'dislike'
+            type // 'like' ou 'dislike'
         });
+
+        const {
+           is_liked_by_user,
+          is_disliked_by_user,
+            likes_count,
+            dislikes_count
+        } = response.data;
 
         setComments(prev => updateCommentInTree(prev, commentId, comment => ({
             ...comment,
-            is_liked_by_user: response.data.liked,
-            is_disliked_by_user: response.data.disliked,
-            likes_count: response.data.likes_count,
-            dislikes_count: response.data.dislikes_count,
+            is_liked_by_user,
+            is_disliked_by_user,
+            likes_count,
+            dislikes_count,
         })));
     } catch (err) {
         console.error('Erreur vote:', err);
@@ -323,35 +475,69 @@ const handleReport = (commentId) => {
 };
 
 
-// Masquer un commentaire (admin only)
-const handleHideComment = async (commentId) => {
-    if (!confirm('Masquer ce commentaire ? Il ne sera plus visible publiquement.')) return;
+// // Masquer un commentaire (admin only)
+// const handleHideComment = async (commentId) => {
+//     if (!confirm('Masquer ce commentaire ? Il ne sera plus visible publiquement.')) return;
 
-    try {
-        await axios.post(`/admin/comment-reports/hide/${commentId}`);
+//     try {
+//         await axios.post(`/admin/comment-reports/hide/${commentId}`);
 
-        // Mettre à jour l'arbre : retirer le commentaire masqué
-        setComments(prev => removeCommentFromTree(prev, commentId));
+//         // Mettre à jour l'arbre : retirer le commentaire masqué
+//         setComments(prev => removeCommentFromTree(prev, commentId));
 
-        toast.success('Commentaire masqué avec succès.');
-    } catch (err) {
-        toast.error(err.response?.data?.message || 'Erreur lors du masquage');
-    }
+//         toast.success('Commentaire masqué avec succès.');
+//     } catch (err) {
+//         toast.error(err.response?.data?.message || 'Erreur lors du masquage');
+//     }
+// };
+
+// // Supprimer un commentaire (admin only)
+// const handleAdminDelete = async (commentId) => {
+//     if (!confirm('Supprimer définitivement ce commentaire ?')) return;
+
+//     try {
+//         await axios.delete(`/admin/comment-reports/delete/${commentId}`);
+
+//         setComments(prev => removeCommentFromTree(prev, commentId));
+
+//         toast.success('Commentaire supprimé avec succès.');
+//     } catch (err) {
+//         toast.error(err.response?.data?.message || 'Erreur lors de la suppression');
+//     }
+// };
+
+const handleHideComment = async (reviewId) => {
+    showConfirmToast(
+        "Voulez-vous vraiment Masquer ce commentaire ?",
+        "Il ne sera plus visible publiquement.",
+        async () => {
+            try {
+                await axios.post(`/admin/reviews/${reviewId}/hide`);
+                showSuccessToast('Commentaire masqué.');
+                setComments(prev => removeCommentFromTree(prev, reviewId));
+            } catch (err) {
+                const msg = err.response?.data?.message || 'Erreur lors du masquage';
+                showErrorToast(msg);
+            }
+        }
+    );
 };
 
-// Supprimer un commentaire (admin only)
-const handleAdminDelete = async (commentId) => {
-    if (!confirm('Supprimer définitivement ce commentaire ?')) return;
-
-    try {
-        await axios.delete(`/admin/comment-reports/delete/${commentId}`);
-
-        setComments(prev => removeCommentFromTree(prev, commentId));
-
-        toast.success('Commentaire supprimé avec succès.');
-    } catch (err) {
-        toast.error(err.response?.data?.message || 'Erreur lors de la suppression');
-    }
+const handleAdminDelete = async (reviewId) => {
+    showConfirmToast(
+        "Voulez-vous vraiment Supprimer définitivement ce commentaire ?",
+        "Action irréversible.",
+        async () => {
+            try {
+                await axios.delete(`/admin/reviews/${reviewId}/delete`);
+                showSuccessToast('Commentaire supprimé.');
+                setComments(prev => removeCommentFromTree(prev, reviewId));
+            } catch (err) {
+                const msg = err.response?.data?.message || 'Erreur lors de la suppression';
+                showErrorToast(msg);
+            }
+        }
+    );
 };
 
 // Fonction utilitaire pour retirer un commentaire de l'arbre
@@ -386,6 +572,32 @@ const removeCommentFromTree = (comments, commentId) => {
 
     // const preparedComments = prepareInitialComments(comments);
 
+   // Dans CommentsSection.jsx
+
+// Au montage + quand currentUser change
+    useEffect(() => {
+        // 1. Récupération du commentaire en attente
+        const pending = localStorage.getItem(storageKey);
+        if (pending) {
+            setNewComment(pending);
+            // On ne supprime PAS encore → on le fera après envoi réussi
+        }
+
+        // 2. Focus automatique + sélection du texte après un léger délai
+        const timer = setTimeout(() => {
+            const textarea = document.querySelector('.comment-form textarea');
+            if (textarea) {
+                textarea.focus();
+                textarea.setSelectionRange(0, textarea.value.length);
+                // Scroll vers le formulaire (optionnel mais très utile)
+                textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 300);
+
+        return () => clearTimeout(timer);
+    }, [currentUser, productId]);
+
+
     return (
         <div className="comments-section">
 {/* ToastContainer doit être ici, au plus haut niveau possible */}
@@ -400,7 +612,8 @@ const removeCommentFromTree = (comments, commentId) => {
             draggable
             pauseOnHover
             theme="light"
-            stackSpacing={10}         // Optionnel : espace entre les toasts empilés
+            stackSpacing={10}  
+            toastClassName="border shadow-sm"       // Optionnel : espace entre les toasts empilés
             bodyClassName="text-center" // Optionnel : centre le texte à l'intérieur des toasts
         />
 
@@ -412,7 +625,7 @@ const removeCommentFromTree = (comments, commentId) => {
 
            
             {/* Formulaire principal de commentaire - TOUJOURS AFFICHÉ SI currentUser */}
-        {currentUser ? (
+        {/* {currentUser ? (
             <div className="mb-4">
                 <form onSubmit={handleAddComment} className="comment-form">
                     <div className="mb-3">
@@ -438,11 +651,31 @@ const removeCommentFromTree = (comments, commentId) => {
             <div className="alert alert-info mb-4">
                 <a href="/login" className="fw-bold" style={{ textDecoration: 'none' }}>Connectez-vous</a> pour commenter.
             </div>
-        )}
-
+        )} */}
+<div className="mb-4 comment-form-wrapper">
+                <form onSubmit={handleAddComment} className="comment-form">
+                    <div className="mb-3">
+                        <textarea
+                            value={newComment}
+                            onChange={(e) => setNewComment(e.target.value)}
+                            placeholder={currentUser ? "Ajouter un commentaire..." : "Écrivez votre commentaire... (connexion requise pour envoyer)"}
+                            className="form-control"
+                            rows="3"
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        className="btn btn-primary"
+                        disabled={!newComment.trim()}
+                    >
+                        {/* Envoyer */}
+                        {loading ? 'Envoi...' : 'Envoyer'}
+                    </button>
+                </form>
+            </div>
 
             {/* Liste des commentaires */}
-            <CommentList
+           <CommentList
                 comments={comments}
                 onReply={(commentId) => setShowReplyFormFor(commentId)}
                 onEdit={(comment) => {
@@ -451,7 +684,7 @@ const removeCommentFromTree = (comments, commentId) => {
                 }}
                 onDelete={handleDeleteComment}
                 onVote={handleVote}
-                onReport={handleReport}  // ← AJOUTE ÇA
+                onReport={handleReport}
                 productId={productId}
                 currentUser={currentUser}
                 showReplyFormFor={showReplyFormFor}
@@ -463,7 +696,13 @@ const removeCommentFromTree = (comments, commentId) => {
                 onSaveEdit={handleEditComment}
                 onCancelEdit={() => setEditingId(null)}
                 onHide={handleHideComment}
-    onAdminDelete={handleAdminDelete}
+                onAdminDelete={handleAdminDelete}
+            />
+            {/* Modal d'authentification */}
+            <AuthRequiredModal
+                isOpen={showAuthModal}
+                onClose={() => setShowAuthModal(false)}
+                message={authMessage}
             />
         </div>
     );
